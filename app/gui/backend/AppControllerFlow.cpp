@@ -1,6 +1,5 @@
 #include "AppController.h"
 #include <QFileInfo>
-#include "LlmService.h"
 
 namespace {
 QString fromStd(const std::string& s) {
@@ -37,10 +36,6 @@ void AppController::reset() {
   preview_->setPorts({});
   errorText_.clear();
   warningText_.clear();
-  llmStatus_.clear();
-  llmBadge_.clear();
-  llmBadgeKind_.clear();
-  llmSummary_.clear();
   moduleChoiceOpen_ = false;
   excelPath_.clear();
   folderPath_.clear();

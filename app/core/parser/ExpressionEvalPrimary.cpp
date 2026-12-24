@@ -1,53 +1,81 @@
+#include "ExprArith.h"
 #include "ExprEvaluator.h"
-#include <optional>
+#include <climits>
 #include <string>
 
 namespace vpe {
 namespace {
-std::optional<long long> negate(std::optional<long long> v) {
-  if (!v.has_value()) { return std::nullopt; }
-  return -*v;
+ExprResult negateResult(const ExprResult& v) {
+  if (v.state != ExprState::Ok) { return v; }
+  return arithNeg(v.value);
 }
 }  // namespace
 
-long long ExprEvaluator::clog2(long long n) {
-  long long r = 0;
-  long long p = 1;
-  while (p < n) { p <<= 1; ++r; }
-  return r;
-}
-
-std::optional<long long> ExprEvaluator::parseUnary() {
-  if (eatOp("-")) { return negate(parseUnary()); }
+ExprResult ExprEvaluator::parseUnary() {
+  if (eatOp("-")) { return negateResult(parseUnary()); }
   if (eatOp("+")) { return parseUnary(); }
   return parsePrimary();
 }
 
-std::optional<long long> ExprEvaluator::parsePrimary() {
-  const ExprToken& t = peek();
-  if (t.kind == ExprTokKind::Number) { ++pos_; return t.number; }
-  if (t.kind == ExprTokKind::Ident) { return parseIdent(); }
-  if (!eatOp("(")) { return std::nullopt; }
-  auto v = parseAdd();
-  if (!v.has_value()) { return std::nullopt; }
-  if (!eatOp(")")) { return std::nullopt; }
+ExprResult ExprEvaluator::parseParen() {
+  ExprResult v = parseAdd();
+  if (v.state != ExprState::Ok) { return v; }
+  if (!eatOp(")")) {
+    return exprFail(ExprState::Invalid, "닫는 괄호 ) 누락");
+  }
   return v;
 }
 
-std::optional<long long> ExprEvaluator::parseClog2() {
-  if (!eatOp("(")) { return std::nullopt; }
-  auto v = parseAdd();
-  if (!v.has_value()) { return std::nullopt; }
-  if (!eatOp(")")) { return std::nullopt; }
-  return clog2(*v);
+ExprResult ExprEvaluator::parsePrimary() {
+  const ExprToken& t = peek();
+  if (t.kind == ExprTokKind::Number) { ++pos_; return exprOk(t.number); }
+  if (t.kind == ExprTokKind::Ident) { return parseIdent(); }
+  if (t.kind == ExprTokKind::Bad) {
+    return exprFail(ExprState::Invalid, t.error);
+  }
+  if (t.kind == ExprTokKind::End) {
+    return exprFail(ExprState::Invalid, "식이 일찍 끝남");
+  }
+  if (eatOp("(")) { return parseParen(); }
+  if (isUnsupportedExprOp(t.text)) {
+    return exprFail(ExprState::Unsupported,
+                    "지원하지 않는 연산자: " + t.text);
+  }
+  return exprFail(ExprState::Invalid,
+                  "예상치 못한 연산자: " + t.text);
 }
 
-std::optional<long long> ExprEvaluator::parseIdent() {
+ExprResult ExprEvaluator::parseClog2() {
+  if (!eatOp("(")) {
+    return exprFail(ExprState::Invalid, "$clog2 인자 형식 오류");
+  }
+  ExprResult v = parseAdd();
+  if (v.state != ExprState::Ok) { return v; }
+  if (!eatOp(")")) {
+    return exprFail(ExprState::Invalid, "$clog2 닫는 괄호 누락");
+  }
+  if (v.value <= 1) { return exprOk(0); }
+  long long p = 1;
+  long long r = 0;
+  while (p < v.value) {
+    if (p > LLONG_MAX / 2) {
+      return exprFail(ExprState::Invalid, "$clog2 계산 오버플로");
+    }
+    p <<= 1;
+    ++r;
+  }
+  return exprOk(r);
+}
+
+ExprResult ExprEvaluator::parseIdent() {
   std::string name = peek().text;
   ++pos_;
   if (name == "$clog2") { return parseClog2(); }
   auto it = vars_.find(name);
-  if (it == vars_.end()) { return std::nullopt; }
-  return it->second;
+  if (it == vars_.end()) {
+    return exprFail(ExprState::Unresolved,
+                    "정의되지 않은 식별자: " + name, name);
+  }
+  return exprOk(it->second);
 }
 }  // namespace vpe

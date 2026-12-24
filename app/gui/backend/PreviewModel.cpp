@@ -1,4 +1,5 @@
 #include "PreviewModel.h"
+#include "../../core/exporter/PortsTable.h"
 
 PreviewModel::PreviewModel(QObject* parent) : QAbstractTableModel(parent) {}
 
@@ -7,35 +8,32 @@ int PreviewModel::rowCount(const QModelIndex& p) const {
 }
 
 int PreviewModel::columnCount(const QModelIndex& p) const {
-  return p.isValid() ? 0 : 5;
+  return p.isValid() ? 0 : 3;
 }
 
 QVariant PreviewModel::data(const QModelIndex& index, int role) const {
   if (!index.isValid()) { return {}; }
   const vpe::PortInfo& p = ports_[visible_[index.row()]];
+  const QString depth = QString::fromStdString(vpe::bitDepthText(p));
   if (role == DirectionRole) {
     return QString::fromStdString(p.direction);
   }
-  if (role == BitDepthRole) {
-    return p.widthKnown ? QString::number(p.bitDepth) : QString("unknown");
-  }
+  if (role == BitDepthRole) { return depth; }
   if (role == NameRole) { return QString::fromStdString(p.name); }
   if (role == CommentRole) { return QString::fromStdString(p.comment); }
   if (role == StatusRole) { return QString::fromStdString(p.warning); }
+  if (role == WidthKnownRole) { return p.widthKnown; }
   if (role != Qt::DisplayRole) { return {}; }
   if (index.column() == 0) { return QString::fromStdString(p.direction); }
-  if (index.column() == 1) {
-    return p.widthKnown ? QString::number(p.bitDepth) : QString("unknown");
-  }
+  if (index.column() == 1) { return depth; }
   if (index.column() == 2) { return QString::fromStdString(p.name); }
-  if (index.column() == 3) { return QString::fromStdString(p.comment); }
-  return QString::fromStdString(p.parseStatus);
+  return {};
 }
 
 QHash<int, QByteArray> PreviewModel::roleNames() const {
   return {{DirectionRole, "direction"}, {BitDepthRole, "bitDepth"},
           {NameRole, "name"}, {CommentRole, "comment"},
-          {StatusRole, "status"}};
+          {StatusRole, "status"}, {WidthKnownRole, "widthKnown"}};
 }
 
 void PreviewModel::setSearch(const QString& text) {

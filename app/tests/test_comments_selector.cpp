@@ -28,28 +28,32 @@ TEST(CommentMatcher, TrailingLeadingAndBlock) {
   EXPECT_EQ(findLineCommentColumn("a // b"), 2u);
 }
 
-TEST(ModuleSelector, FiveStepRules) {
-  std::vector<ModuleCandidate> all = {
-      {"top", "a.sv", 1, false}, {"sub", "a.sv", 5, false}};
-  auto r1 = selectModules(all, {"sub"}, {"a"});
-  ASSERT_EQ(r1.selected.size(), 1u);
-  EXPECT_EQ(r1.selected[0], "sub");
-  EXPECT_EQ(r1.reasons[0], "사용자 지정");
-  auto r2 = selectModules(all, {}, {"a"});
-  EXPECT_EQ(r2.selected[0], "top");
-  std::vector<ModuleCandidate> noTop = {
-      {"foo", "foo.sv", 1, false}, {"bar", "other.sv", 1, false}};
-  auto r3 = selectModules(noTop, {}, {"foo"});
-  EXPECT_EQ(r3.selected[0], "foo");
-  EXPECT_EQ(r3.reasons[0], "파일명과 이름이 같은 모듈");
+TEST(ModuleSelector, UniqueTopAndExplicitChoiceOnly) {
   std::vector<ModuleCandidate> tree = {
-      {"leaf", "x.sv", 1, true}, {"root_only", "x.sv", 10, false}};
-  auto r4 = selectModules(tree, {}, {"x"});
-  EXPECT_EQ(r4.selected[0], "root_only");
-  EXPECT_NE(r4.reasons[0].find("인스턴스"), std::string::npos);
-  auto r5 = selectModules(noTop, {}, {"zzz"});
-  EXPECT_TRUE(r5.needsUserChoice);
-  EXPECT_EQ(r5.candidates.size(), 2u);
-  auto r6 = selectModules(all, {"missing"}, {"a"});
-  EXPECT_EQ(r6.missingRequested.size(), 1u);
+      {"top", "a.v", 1, false}, {"sub", "a.v", 5, true}};
+  auto r1 = selectModules(tree, {});
+  ASSERT_EQ(r1.selected.size(), 1u);
+  EXPECT_EQ(r1.selected[0], "top");
+  EXPECT_NE(r1.reasons[0].find("인스턴스"), std::string::npos);
+  auto r2 = selectModules(tree, {"sub"});
+  ASSERT_EQ(r2.selected.size(), 1u);
+  EXPECT_EQ(r2.selected[0], "sub");
+  EXPECT_EQ(r2.reasons[0], "사용자 지정");
+  // 후보가 여럿이면 이름이 top이어도 임의 선택하지 않는다.
+  std::vector<ModuleCandidate> tie = {
+      {"foo", "foo.v", 1, false}, {"top", "x.v", 1, false}};
+  auto amb = selectModules(tie, {});
+  EXPECT_TRUE(amb.needsUserChoice);
+  EXPECT_TRUE(amb.selected.empty());
+  EXPECT_EQ(amb.candidates.size(), 2u);
+  EXPECT_FALSE(amb.error.empty());
+  std::vector<ModuleCandidate> cyc = {
+      {"a", "x.v", 1, true}, {"b", "x.v", 9, true}};
+  auto none = selectModules(cyc, {});
+  EXPECT_TRUE(none.noCandidate);
+  EXPECT_TRUE(none.selected.empty());
+  EXPECT_FALSE(none.error.empty());
+  auto miss = selectModules(tree, {"missing"});
+  EXPECT_EQ(miss.missingRequested.size(), 1u);
+  EXPECT_TRUE(miss.selected.empty());
 }

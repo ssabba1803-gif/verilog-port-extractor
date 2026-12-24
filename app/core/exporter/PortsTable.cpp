@@ -4,8 +4,9 @@
 
 namespace vpe {
 std::string bitDepthText(const PortInfo& p) {
-  if (!p.widthKnown) { return "unknown"; }
-  return std::to_string(p.bitDepth);
+  if (p.widthKnown) { return std::to_string(p.bitDepth); }
+  if (!p.widthExpr.empty()) { return p.widthExpr; }
+  return "unknown";
 }
 
 bool parseDoubleStrict(const std::string& s, double& out) {

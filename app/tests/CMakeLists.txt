@@ -1,18 +1,22 @@
 set(VPE_TEST_SOURCES
   "test_reader.cpp"
+  "test_input_preparer.cpp"
   "test_expr_width.cpp"
+  "test_width_columns.cpp"
+  "test_verilog_policy.cpp"
   "test_comments_selector.cpp"
   "test_validator.cpp"
   "test_diff.cpp"
   "test_export_text.cpp"
   "test_clipboard_html.cpp"
-  "test_llm_json.cpp"
-  "test_llm_response.cpp"
-  "test_llm_guard.cpp"
   "test_file_guard.cpp"
   "test_pipeline.cpp"
+  "test_pipeline_children.cpp"
+  "test_save.cpp"
+  "test_save_new.cpp"
   "test_expected.cpp"
   "fixture_util.h"
+  "fake_frontend.h"
 )
 
 find_package(GTest QUIET)
@@ -33,8 +37,6 @@ target_link_libraries(vpe_tests PRIVATE vpe_core ${VPE_GTEST_TARGETS})
 target_compile_definitions(vpe_tests PRIVATE
   VPE_FIXTURE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fixtures"
   VPE_EXPECTED_DIR="${CMAKE_CURRENT_SOURCE_DIR}/expected"
+  VPE_SOURCE_DIR="${CMAKE_SOURCE_DIR}"
 )
-if(WIN32)
-  target_link_libraries(vpe_tests PRIVATE Advapi32)
-endif()
 add_test(NAME vpe_tests COMMAND vpe_tests)

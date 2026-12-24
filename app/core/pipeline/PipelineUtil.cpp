@@ -1,6 +1,7 @@
 #include <filesystem>
 #include <map>
 #include <string>
+#include "../validator/DiagnosticMapper.h"
 #include "PipelineInternal.h"
 
 namespace vpe {
@@ -12,15 +13,12 @@ std::string mapToOriginal(const PreparedInputs& prep,
   return it->second;
 }
 
-std::string sourceTextFor(const PreparedInputs& prep,
-                          const std::string& origPath,
-                          const std::string& tempPath) {
+const std::string* findSourceText(const PreparedInputs& prep,
+                                  const std::string& origPath) {
   for (const SourceText& st : prep.sources) {
-    if (st.path == origPath) { return st.text; }
+    if (st.path == origPath) { return &st.text; }
   }
-  std::string text;
-  readAllBytes(tempPath, text);
-  return text;
+  return nullptr;
 }
 
 std::map<std::string, long long> defineInts(

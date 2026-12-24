@@ -76,7 +76,6 @@ TEST(ReportBuilder, RowsIncludeCoreItems) {
   res.parserVersion = "slang";
   res.diagnostics.push_back(makeDiag(Severity::Warning, "검증", "top.sv",
       1, 0, "w", "h"));
-  res.llmResults.push_back({"top", LlmStatus::Passed, {}, {}, "ok", "m"});
   ExtractConfig cfg;
   auto rows = buildReportRows(res, cfg, "2026-12-24 16:00:00");
   std::string flat;
@@ -84,6 +83,5 @@ TEST(ReportBuilder, RowsIncludeCoreItems) {
   EXPECT_NE(flat.find("원본 파일=/work/top.sv"), std::string::npos);
   EXPECT_NE(flat.find("포트 수=1"), std::string::npos);
   EXPECT_NE(flat.find("사용한 define=WIDE=1"), std::string::npos);
-  EXPECT_NE(flat.find("LLM top=일치"), std::string::npos);
   EXPECT_NE(flat.find("경고 수=1"), std::string::npos);
 }

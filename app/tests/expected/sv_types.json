@@ -1,32 +1,5 @@
 {
-  "module": "sv_types",
-  "severity": "ok",
-  "ports": [
-    {
-      "name": "clk",
-      "direction": "input",
-      "width": 1,
-      "status": "ok"
-    },
-    {
-      "name": "hdr",
-      "direction": "input",
-      "width": 16,
-      "status": "ok",
-      "comment": "packet header"
-    },
-    {
-      "name": "state",
-      "direction": "input",
-      "width": 2,
-      "status": "ok",
-      "comment": "fsm state"
-    },
-    {
-      "name": "cnt",
-      "direction": "output",
-      "width": 16,
-      "status": "ok"
-    }
-  ]
+  "module": "",
+  "severity": "error",
+  "ports": []
 }

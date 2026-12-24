@@ -5,7 +5,6 @@
 #include "../../core/exporter/ClipboardEncoder.h"
 #include "../../core/file_guard/TimeStamp.h"
 #include "ClipboardCopier.h"
-#include "LlmService.h"
 
 void AppController::saveNow() {
   if (busy_ || result_.status == "error" || result_.modules.empty()) { return; }

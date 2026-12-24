@@ -1,8 +1,9 @@
 #pragma once
-#include <string>
 #include <cstdio>
+#include <string>
 #include <vector>
-#include "llm/JsonParser.h"
+#include "exporter/PortsTable.h"
+#include "json/JsonParser.h"
 #include "types/ModuleInfo.h"
 
 namespace fixtureutil {
@@ -20,7 +21,9 @@ inline std::string pickFixture(const std::string& fxDir,
 }
 
 inline bool widthMatches(const vpe::PortInfo& p, const vpe::JsonValue& w) {
-  if (w.type == vpe::JsonType::String) { return w.str() == "unknown"; }
+  if (w.type == vpe::JsonType::String) {
+    return !p.widthKnown && vpe::bitDepthText(p) == w.str();
+  }
   return p.widthKnown && p.bitDepth == static_cast<int>(w.number);
 }
 

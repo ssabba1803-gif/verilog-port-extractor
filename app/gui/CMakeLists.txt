@@ -7,18 +7,15 @@ set(VPE_GUI_SOURCES
   "backend/AppControllerFlow.cpp"
   "backend/AppControllerFlowInfo.cpp"
   "backend/AppControllerExport.cpp"
-  "backend/AppControllerLlm.cpp"
-  "backend/AppControllerLlmResult.cpp"
-  "backend/AppControllerLlmToggle.cpp"
   "backend/AppControllerOptions.cpp"
-  "backend/AppControllerProfile.cpp"
-  "backend/AppControllerSettings.cpp"
   "backend/PreviewModel.h"
   "backend/PreviewModel.cpp"
   "backend/SettingsStore.h"
   "backend/SettingsStore.cpp"
   "backend/ClipboardCopier.h"
   "backend/ClipboardCopier.cpp"
+  "backend/ConfigText.h"
+  "backend/ConfigText.cpp"
   "backend/Worker.h"
   "backend/Worker.cpp"
 )
@@ -39,12 +36,8 @@ set(VPE_QML_FILES
   "qml/PortTable.qml"
   "qml/ResultActions.qml"
   "qml/ResultScreen.qml"
-  "qml/LlmStatusBar.qml"
   "qml/TextAreaBox.qml"
-  "qml/FieldBox.qml"
-  "qml/ProfileFields.qml"
   "qml/SettingsAdvanced.qml"
-  "qml/SettingsSaveRow.qml"
   "qml/SettingsDialog.qml"
   "qml/ModuleChoiceDialog.qml"
   "qml/Main.qml"
@@ -65,7 +58,7 @@ qt_add_qml_module(port_extractor_gui
   QML_FILES ${VPE_QML_FILES}
 )
 target_link_libraries(port_extractor_gui PRIVATE
-  vpe_core vpe_net Qt6::Core Qt6::Network Qt6::Quick)
+  vpe_core Qt6::Core Qt6::Quick)
 if(TARGET Qt6::QuickControls2)
   target_link_libraries(port_extractor_gui PRIVATE Qt6::QuickControls2)
 endif()

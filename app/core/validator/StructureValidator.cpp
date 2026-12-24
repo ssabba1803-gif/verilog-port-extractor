@@ -55,15 +55,22 @@ std::vector<Diagnostic> validateModules(
         out.push_back(portDiag(p, Severity::Error,
             "방향 선언 누락: " + p.name, "input/output/inout를 명시하세요"));
       }
-      if (p.parseStatus == "error" || (p.widthKnown && p.bitDepth <= 0)) {
+      if (p.parseStatus == "error") {
+        out.push_back(portDiag(p, Severity::Error,
+            "폭 계산 오류: " + p.name + " - " + p.warning,
+            "범위식과 parameter 값을 확인하세요"));
+        continue;
+      }
+      if (p.widthKnown && p.bitDepth <= 0) {
         out.push_back(portDiag(p, Severity::Error,
             "계산된 폭이 0 이하: " + p.name,
             "범위식과 parameter 값을 확인하세요"));
+        continue;
       }
       if (p.parseStatus != "unknown") { continue; }
       out.push_back(portDiag(p, Severity::Warning,
-          "폭 미정(unknown): " + p.name + " - " + p.warning,
-          "빠진 define·parameter 값을 미리보기에서 입력하세요"));
+          "폭 미정: " + p.name + " - " + p.warning,
+          "Bit Depth 열의 원래 식에 필요한 define·parameter를 확인하세요"));
     }
   }
   return out;

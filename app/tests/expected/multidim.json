@@ -1,26 +1,5 @@
 {
-  "module": "multidim",
-  "severity": "ok",
-  "ports": [
-    {
-      "name": "d",
-      "direction": "input",
-      "width": 32,
-      "status": "ok",
-      "comment": "4x8 packed"
-    },
-    {
-      "name": "e",
-      "direction": "input",
-      "width": 32,
-      "status": "ok",
-      "comment": "unpacked array"
-    },
-    {
-      "name": "upper",
-      "direction": "output",
-      "width": 8,
-      "status": "ok"
-    }
-  ]
+  "module": "",
+  "severity": "error",
+  "ports": []
 }

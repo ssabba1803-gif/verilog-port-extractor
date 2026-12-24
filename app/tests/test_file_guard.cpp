@@ -1,10 +1,10 @@
 #include <gtest/gtest.h>
 #include <filesystem>
 #include "file_guard/BackupPlanner.h"
-#include "file_guard/CheckedGuard.h"
 #include "file_guard/FileGuard.h"
 #include "file_guard/FileHash.h"
 #include "file_guard/TextFile.h"
+#include "file_guard/TempPaths.h"
 
 using namespace vpe;
 namespace fs = std::filesystem;
@@ -32,27 +32,20 @@ TEST(FileHash, StableHex) {
   EXPECT_EQ(hashBytes("abc").size(), 16u);
 }
 
-TEST(CheckedGuard, SnapshotAndCheckedFallback) {
+TEST(FileGuard, MoveReplaceAndTempBase) {
   fs::path dir = fs::temp_directory_path() / "vpe_guard_test";
   fs::remove_all(dir);
   fs::create_directories(dir);
-  std::string finalPath = (dir / "a_ports.xlsx").string();
-  std::string tempPath = (dir / "a_ports.tmp.xlsx").string();
-  ASSERT_TRUE(writeAllBytes(finalPath, "v1"));
-  FileSnapshot snap = takeSnapshot(finalPath);
-  ASSERT_TRUE(snap.valid);
-  EXPECT_TRUE(snapshotUnchanged(snap));
-  ASSERT_TRUE(writeAllBytes(tempPath, "v2"));
-  std::string out;
+  std::string a = (dir / "a.txt").string();
+  std::string b = (dir / "b.txt").string();
+  ASSERT_TRUE(writeAllBytes(a, "v1"));
+  ASSERT_TRUE(writeAllBytes(b, "v0"));
   std::string err;
-  EXPECT_TRUE(commitCheckedWrite(finalPath, tempPath, snap, "S", out, err));
-  EXPECT_EQ(out, finalPath);
-  ASSERT_TRUE(writeAllBytes(tempPath, "v3"));
-  ASSERT_TRUE(writeAllBytes(finalPath, "user edit"));
-  EXPECT_TRUE(commitCheckedWrite(finalPath, tempPath, snap, "S", out, err));
-  EXPECT_NE(out, finalPath);
-  EXPECT_NE(out.find("_checked"), std::string::npos);
-  EXPECT_NE(planCheckedPath(finalPath, "S2").find("_checked_S2"),
-            std::string::npos);
+  EXPECT_TRUE(moveReplace(a, b, err));
+  std::string text;
+  ASSERT_TRUE(readAllBytes(b, text));
+  EXPECT_EQ(text, "v1");
+  EXPECT_FALSE(fileExists(a));
+  EXPECT_FALSE(tempBaseDir().empty());
   fs::remove_all(dir);
 }

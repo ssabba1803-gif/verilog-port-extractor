@@ -11,7 +11,7 @@ class PreviewModel : public QAbstractTableModel {
  public:
   enum RoleId {
     DirectionRole = Qt::UserRole + 1, BitDepthRole, NameRole,
-    CommentRole, StatusRole
+    CommentRole, StatusRole, WidthKnownRole
   };
   explicit PreviewModel(QObject* parent = nullptr);
   int rowCount(const QModelIndex& parent = QModelIndex()) const override;

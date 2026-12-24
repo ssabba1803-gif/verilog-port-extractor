@@ -19,9 +19,9 @@ bool startsWith(const std::string& s, const char* p) {
 
 void printCliUsage() {
   std::printf(
-      "사용법: port_extract input.sv [--top NAME]... [-I dir]... "
-      "[-D NAME=VAL]... [--profile NAME]\n"
-      "종료 코드: 0 성공, 1 경고 있는 성공, 2 오류\n");
+      "사용법: port_extract input.v [--top NAME] [-D NAME=VAL]...\n"
+      "  단일 Verilog(.v) 파일만 지원합니다.\n"
+      "  종료 코드: 0 성공, 1 경고 있는 성공, 2 오류\n");
 }
 
 CliOptionsResult parseCli(int argc, char** argv) {
@@ -37,28 +37,12 @@ CliOptionsResult parseCli(int argc, char** argv) {
       res.config.topModules.push_back(a.substr(6));
       continue;
     }
-    if (a == "-I" && i + 1 < argc) {
-      res.config.includeDirs.push_back(argv[++i]);
-      continue;
-    }
-    if (startsWith(a, "-I") && a.size() > 2) {
-      res.config.includeDirs.push_back(a.substr(2));
-      continue;
-    }
     if (a == "-D" && i + 1 < argc) {
       addDefine(res.config, argv[++i]);
       continue;
     }
     if (startsWith(a, "-D") && a.size() > 2) {
       addDefine(res.config, a.substr(2));
-      continue;
-    }
-    if (a == "--profile" && i + 1 < argc) {
-      res.profileName = argv[++i];
-      continue;
-    }
-    if (startsWith(a, "--profile=")) {
-      res.profileName = a.substr(10);
       continue;
     }
     if (startsWith(a, "-")) {
@@ -71,10 +55,13 @@ CliOptionsResult parseCli(int argc, char** argv) {
   if (res.help) { return res; }
   if (res.config.inputFiles.empty()) {
     res.ok = false;
-    res.error = "입력 파일이 필요합니다";
+    res.error = "입력 파일(.v)이 필요합니다";
     return res;
   }
-  res.config.profileName = res.profileName;
-  res.config.llmEnabled = !res.profileName.empty();
+  if (res.config.inputFiles.size() > 1) {
+    res.ok = false;
+    res.error = "단일 Verilog(.v) 파일 하나만 지정하세요";
+    return res;
+  }
   return res;
 }

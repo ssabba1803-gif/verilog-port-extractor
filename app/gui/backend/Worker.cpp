@@ -19,7 +19,6 @@ void Worker::run() {
   if (result.status == "error") {
     exitCode = 2;
     emit step(5, "skipped");
-    emit step(6, "skipped");
     emit done();
     return;
   }

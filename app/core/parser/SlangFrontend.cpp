@@ -9,7 +9,8 @@ namespace vpe {
 #ifdef VPE_HAS_SLANG
 namespace {
 void applyOptions(const FrontendOptions& opts, slang::driver::Driver& d) {
-  // 1) UTF-8로 통일한 임시 소스와 define, include 폴더를 넘긴다.
+  // 1) UTF-8로 통일한 단일 소스와 사용자가 명시한 define만 넘긴다.
+  //    include 폴더·다른 파일 연결은 단일 파일 정책상 사용하지 않는다.
   for (const std::string& f : opts.utf8Files) {
     d.sourceLoader.addFiles(f);
   }
@@ -17,9 +18,6 @@ void applyOptions(const FrontendOptions& opts, slang::driver::Driver& d) {
     const std::string def =
         kv.second.empty() ? kv.first : kv.first + "=" + kv.second;
     d.options.defines.push_back(def);
-  }
-  for (const std::string& inc : opts.includeDirs) {
-    (void)d.sourceManager.addUserDirectories(inc);
   }
 }
 
@@ -38,6 +36,8 @@ FrontendResult SlangFrontend::run(const FrontendOptions& opts) {
   res.parserVersion = versionText();
   slang::driver::Driver driver;
   driver.addStandardArgs();
+  // Verilog-2005 모드로 제한한다. SV 전용 키워드는 사전 검사에서 따로 막는다.
+  driver.languageVersion = slang::LanguageVersion::v1364_2005;
   applyOptions(opts, driver);
   if (!driver.parseAllSources()) {
     res.fatalError = "slang 소스 로드 실패";

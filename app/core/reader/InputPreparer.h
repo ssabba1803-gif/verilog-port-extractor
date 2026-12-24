@@ -11,7 +11,6 @@ struct PreparedInputs {
   bool ok = true;
   std::vector<SourceText> sources;
   std::vector<std::string> utf8Files;
-  std::vector<std::string> includeDirs;
   std::map<std::string, std::string> defines;
   std::map<std::string, std::string> utf8ToOriginal;
   std::string tempDir;
@@ -21,6 +20,4 @@ struct PreparedInputs {
 PreparedInputs prepareInputs(const ExtractConfig& cfg,
                              const std::string& tempRoot);
 void cleanupPrepared(const PreparedInputs& prep);
-void expandInputPath(PreparedInputs& p, const std::string& path,
-                     int depth);
 }  // namespace vpe

@@ -1,11 +1,10 @@
 #include <cstdio>
 #include <QCoreApplication>
-#include "CliLlm.h"
 #include "CliOptions.h"
+#include "../core/file_guard/TempPaths.h"
 #include "../core/file_guard/TimeStamp.h"
-#include "../core/pipeline/ExtractPipeline.h"
 #include "../core/parser/SlangFrontend.h"
-#include "../gui/backend/AppPaths.h"
+#include "../core/pipeline/ExtractPipeline.h"
 
 namespace {
 void printDiagnostics(const vpe::ExtractResult& res) {
@@ -51,6 +50,5 @@ int main(int argc, char** argv) {
     return 2;
   }
   printSummary(res);
-  if (!opt.config.profileName.empty()) { runCliLlm(opt.config, res); }
   return res.status == "warning" ? 1 : 0;
 }

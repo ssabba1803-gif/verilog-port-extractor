@@ -8,11 +8,11 @@ SHA-256, 반입일, 반입자, 실제 빌드에 쓴 Qt/MSVC 버전을 기록란�
 
 | 라이브러리 | 용도 | 고정 버전(권장) | 라이선스 | 반입 위치 / CMake |
 |---|---|---|---|---|
-| slang | Verilog/SV 파서 (C++ 라이브러리) | **v9.0** (태그명 `v9.0`) | MIT | `third_party/slang`, target `slang` |
+| slang | Verilog 파서 (C++ 라이브러리) | **v9.0** (태그명 `v9.0`) | MIT | `third_party/slang`, target `slang` |
 | libxlsxwriter | Excel 쓰기 | **v1.2.2** (ZLIB 1.2.8+ 필요) | BSD-2-Clause | `third_party/libxlsxwriter`, target `xlsxwriter` |
 | OpenXLSX | Excel 읽기/비교 | **v0.3.2** (구버전 `1.1.5` 기재 오류 정정) | BSD-3-Clause | `third_party/OpenXLSX`, target `OpenXLSX` |
 | GoogleTest | 단위/통합 테스트 | **v1.15.2** (태그 확인됨) | BSD-3-Clause | `third_party/googletest`, target `gtest_main` |
-| Qt | GUI(Qt Quick), Core/Network | 6.5 이상 (검증 기준 **6.8.0 LTS**, `msvc2022_64`) | LGPLv3 / 상용 | 설치본, `Qt6_DIR` |
+| Qt | GUI(Qt Quick), Core/Quick | 6.5 이상 (검증 기준 **6.8.0 LTS**, `msvc2022_64`) | LGPLv3 / 상용 | 설치본, `Qt6_DIR` |
 | MSVC / GCC | 컴파일러 | MSVC 2022 (VS 17, x64) / Linux GCC 13 | — | `CMakePresets.json` |
 
 ## 반입 기록란 (반입 시 채운다)
@@ -39,10 +39,10 @@ SHA-256, 반입일, 반입자, 실제 빌드에 쓴 Qt/MSVC 버전을 기록란�
 - **OpenXLSX v0.3.2**: pugixml / zippy / nowide가 소스에 내장되어 있어 오프라인 반입에
   유리하다. **v0.5.1**은 구성 시 네트워크 fetch(의존성 다운로드)가 발생하므로 쓰지 않는다.
 - **GoogleTest v1.15.2**: 추가 전이 의존성 없음(자체 완결).
-- **Qt 6.8.0**: Core/Network는 항상 필요, GUI 빌드(`VPE_BUILD_GUI=ON`)면 Quick 모듈도 필요.
+- **Qt 6.8.0**: Core는 CLI·GUI에, Quick은 GUI 빌드(`VPE_BUILD_GUI=ON`)에 필요하다.
+  네트워크 모듈은 사용하지 않는다.
 
 ## 라이선스 주의
 
 - Qt: LGPL 조건에 맞춰 DLL 동적 링크를 유지하고, Qt 소스 수정분은 공개한다.
-- LLM 모델(Qwen, Claude)은 이 저장소에 포함하지 않는다. 배포 전 사내 절차로 확인한다.
 - slang은 MIT, libxlsxwriter/OpenXLSX/GoogleTest는 BSD 계열이다.

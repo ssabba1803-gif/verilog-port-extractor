@@ -3,5 +3,7 @@ module helper (input h, output k);
 endmodule
 
 module file_match (input a, output y);
-  assign y = a;
+  wire w;
+  helper u0 (.h(a), .k(w));
+  assign y = w;
 endmodule

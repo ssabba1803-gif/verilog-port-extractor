@@ -14,6 +14,4 @@ ExtractResult analyzeInputs(const ExtractConfig& config,
                             const ProgressFn& progress = nullptr);
 bool saveExtractOutputs(const ExtractConfig& config, ExtractResult& result,
                         const std::string& stamp, std::string& error);
-bool rewriteAfterLlm(const ExtractConfig& config, ExtractResult& result,
-                     const std::string& stamp, std::string& note);
 }  // namespace vpe

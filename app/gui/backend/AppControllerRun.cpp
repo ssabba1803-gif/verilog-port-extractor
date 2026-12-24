@@ -1,7 +1,7 @@
 #include "AppController.h"
 #include <QFileInfo>
 #include <QUrl>
-#include "LlmService.h"
+#include "../../core/file_guard/TempPaths.h"
 #include "Worker.h"
 
 namespace {
@@ -27,10 +27,6 @@ void AppController::startPath(const QString& path) {
   screen_ = "progress";
   errorText_.clear();
   warningText_.clear();
-  llmStatus_.clear();
-  llmBadge_.clear();
-  llmBadgeKind_.clear();
-  llmSummary_.clear();
   excelPath_.clear();
   folderPath_.clear();
   canSave_ = false;
@@ -77,6 +73,4 @@ void AppController::onWorkerDone() {
   canSave_ = true;
   screen_ = "result";
   pushUi();
-  if (!llmToggle_) { markLlmSkipped("건너뜀 (사용자 끔)"); return; }
-  startLlm();
 }

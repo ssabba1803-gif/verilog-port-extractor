@@ -30,11 +30,6 @@ ColumnLayout {
     }
   }
 
-  LlmStatusBar {
-    Layout.fillWidth: true
-    ui: screen.ui
-  }
-
   Text {
     visible: screen.ui.saved === true
     Layout.fillWidth: true

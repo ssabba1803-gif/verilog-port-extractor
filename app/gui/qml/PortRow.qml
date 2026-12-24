@@ -8,6 +8,7 @@ Rectangle {
   required property string name
   required property string comment
   required property string status
+  required property bool widthKnown
   property bool selected: false
   signal toggled()
 
@@ -36,7 +37,7 @@ Rectangle {
     }
     Text {
       text: row.bitDepth; font.pixelSize: 13
-      color: row.bitDepth === "unknown" ? Theme.warn : Theme.textMain
+      color: row.widthKnown ? Theme.textMain : Theme.warn
       Layout.preferredWidth: 96
     }
     Text {

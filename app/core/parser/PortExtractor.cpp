@@ -7,26 +7,26 @@
 namespace vpe {
 namespace {
 void applyWidth(PortInfo& p, const WidthResult& w, const RawPort& rp) {
-  if (w.parsed && w.value > 0) {
+  p.widthState = w.state;
+  p.widthKnown = (w.state == WidthState::Resolved);
+  if (p.widthKnown) {
     p.bitDepth = static_cast<int>(w.value);
-    p.widthKnown = true;
     p.parseStatus = "ok";
     return;
   }
-  if (w.parsed) {
-    p.bitDepth = static_cast<int>(w.value);
-    p.widthKnown = true;
-    p.parseStatus = "error";
-    p.warning = "계산된 폭이 0 이하";
-    return;
-  }
-  p.parseStatus = "unknown";
-  p.warning = w.unknownReason;
+  p.bitDepth = 0;
+  p.widthExpr = w.widthText;
+  p.warning = w.reason;
   if (rp.isInterface) {
     p.direction = "interface";
     p.dataType = rp.interfaceName;
   }
   if (!rp.evalNote.empty()) { p.warning += " (" + rp.evalNote + ")"; }
+  if (w.state == WidthState::Invalid) {
+    p.parseStatus = "error";
+    return;
+  }
+  p.parseStatus = "unknown";
 }
 }  // namespace
 

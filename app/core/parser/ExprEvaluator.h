@@ -1,28 +1,30 @@
 #pragma once
 #include <map>
-#include <optional>
 #include <string>
 #include <vector>
+#include "ExprResult.h"
 #include "ExprToken.h"
 
 namespace vpe {
+bool isUnsupportedExprOp(const std::string& op);
+
 class ExprEvaluator {
  public:
   ExprEvaluator(const std::vector<ExprToken>& toks,
                 const std::map<std::string, long long>& vars);
-  std::optional<long long> run();
+  ExprResult run();
 
  private:
   const ExprToken& peek() const;
   bool isOp(const char* text) const;
   bool eatOp(const char* text);
-  std::optional<long long> parseAdd();
-  std::optional<long long> parseMul();
-  std::optional<long long> parseUnary();
-  std::optional<long long> parsePrimary();
-  std::optional<long long> parseIdent();
-  std::optional<long long> parseClog2();
-  static long long clog2(long long n);
+  ExprResult parseAdd();
+  ExprResult parseMul();
+  ExprResult parseUnary();
+  ExprResult parsePrimary();
+  ExprResult parseParen();
+  ExprResult parseIdent();
+  ExprResult parseClog2();
 
   const std::vector<ExprToken>& toks_;
   const std::map<std::string, long long>& vars_;

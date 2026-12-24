@@ -2,11 +2,9 @@
 #include <map>
 #include <string>
 #include <vector>
-#include "../file_guard/CheckedGuard.h"
 #include "ChangeEntry.h"
 #include "Diagnostic.h"
 #include "ExtractConfig.h"
-#include "LlmCheckResult.h"
 #include "ModuleInfo.h"
 
 namespace vpe {
@@ -26,12 +24,9 @@ struct ExtractResult {
   std::vector<std::string> definesUsed;
   std::map<std::string, long long> recomputedValues;
   std::map<std::string, std::string> keptDescriptions;
-  std::vector<LlmCheckResult> llmResults;
   std::vector<std::string> candidateModules;
   bool needsModuleChoice = false;
   OutputPaths outputs;
-  FileSnapshot xlsxSnapshot;
-  FileSnapshot reportSnapshot;
   std::string parserVersion;
   std::string inputFile;
   std::string generatedAt;

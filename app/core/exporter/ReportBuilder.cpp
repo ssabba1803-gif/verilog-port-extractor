@@ -21,18 +21,6 @@ int countSeverity(const std::vector<Diagnostic>& d, Severity s) {
   }
   return n;
 }
-
-std::string llmText(const LlmCheckResult& r) {
-  std::string s = r.status == LlmStatus::Passed ? "일치" :
-                  r.status == LlmStatus::Mismatch ? "불일치-확인 필요" :
-                  r.status == LlmStatus::Failed ? "실패" : "건너뜀";
-  s += " | 모델: " + r.model;
-  if (!r.summary.empty()) { s += " | " + r.summary; }
-  for (const std::string& e : r.errors) { s += " | 오류: " + e; }
-  for (const std::string& w : r.warnings) { s += " | 경고: " + w; }
-  if (!r.detail.empty()) { s += " | " + r.detail; }
-  return s;
-}
 }  // namespace
 
 std::vector<ReportRow> buildReportRows(const ExtractResult& result,
@@ -61,9 +49,6 @@ std::vector<ReportRow> buildReportRows(const ExtractResult& result,
       std::to_string(countSeverity(result.diagnostics, Severity::Warning))});
   rows.push_back({"사용한 define", joinList(result.definesUsed, ", ")});
   rows.push_back({"parser 버전", result.parserVersion});
-  for (const LlmCheckResult& r : result.llmResults) {
-    rows.push_back({"LLM " + r.moduleName, llmText(r)});
-  }
   for (const auto& kv : result.recomputedValues) {
     rows.push_back({"unknown 재계산 입력", kv.first + "=" +
         std::to_string(kv.second)});

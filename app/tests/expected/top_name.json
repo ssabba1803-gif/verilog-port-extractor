@@ -1,18 +1,6 @@
 {
-  "module": "top",
-  "severity": "ok",
-  "ports": [
-    {
-      "name": "b",
-      "direction": "input",
-      "width": 1,
-      "status": "ok"
-    },
-    {
-      "name": "z",
-      "direction": "output",
-      "width": 1,
-      "status": "ok"
-    }
-  ]
+  "module": "",
+  "severity": "error",
+  "needsModuleChoice": true,
+  "ports": []
 }

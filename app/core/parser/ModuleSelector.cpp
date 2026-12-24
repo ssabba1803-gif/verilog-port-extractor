@@ -3,34 +3,31 @@
 namespace vpe {
 SelectionResult selectModules(
     const std::vector<ModuleCandidate>& all,
-    const std::vector<std::string>& requested,
-    const std::vector<std::string>& inputFileStems) {
-  // 1) 사용자 지정 모듈
+    const std::vector<std::string>& requested) {
+  // 1) 사용자가 명시한 모듈만 허용한다(임의 자동 선택 금지).
   if (!requested.empty()) {
     return seldetail::selectRequested(all, requested);
   }
-  // 2) 이름이 top
-  SelectionResult top = seldetail::namedTop(all);
-  if (!top.selected.empty()) { return top; }
-  // 3) 파일명과 이름이 같은 모듈
-  SelectionResult byFile = seldetail::fileNamed(all, inputFileStems);
-  if (!byFile.selected.empty()) { return byFile; }
-  // 4) 인스턴스되지 않은 모듈이 하나뿐
+  // 2) 다른 모듈이 인스턴스화하지 않은 모듈 = 최상위 후보.
   std::vector<ModuleCandidate> roots;
   for (const ModuleCandidate& c : all) {
     if (!c.instantiatedByOther) { roots.push_back(c); }
   }
+  if (roots.empty()) {
+    SelectionResult r;
+    r.noCandidate = true;
+    r.error = "최상위 모듈 후보를 찾지 못했습니다";
+    return r;
+  }
   if (roots.size() == 1) {
     return seldetail::pick(
-        roots[0], "다른 모듈이 인스턴스하지 않는 유일한 모듈");
+        roots[0], "다른 모듈이 인스턴스화하지 않는 유일한 최상위 모듈");
   }
-  // 5) 선택 팝업 후보
+  // 3) 후보가 여럿이면 임의 선택하지 않고 사용자/--top 지정을 요구한다.
   SelectionResult r;
   r.needsUserChoice = true;
+  r.error = "최상위 모듈 후보가 여러 개입니다";
   for (const ModuleCandidate& c : roots) { r.candidates.push_back(c.name); }
-  if (r.candidates.empty()) {
-    for (const ModuleCandidate& c : all) { r.candidates.push_back(c.name); }
-  }
   return r;
 }
 }  // namespace vpe

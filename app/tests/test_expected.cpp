@@ -3,7 +3,7 @@
 #include <filesystem>
 #include "file_guard/TextFile.h"
 #include "fixture_util.h"
-#include "llm/JsonParser.h"
+#include "json/JsonParser.h"
 #include "parser/SlangFrontend.h"
 #include "pipeline/ExtractPipeline.h"
 

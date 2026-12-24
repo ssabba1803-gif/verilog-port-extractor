@@ -1,5 +1,6 @@
 #pragma once
 #include <string>
+#include "WidthState.h"
 
 namespace vpe {
 struct PortInfo {
@@ -8,6 +9,9 @@ struct PortInfo {
   std::string direction;
   int bitDepth = 0;
   bool widthKnown = false;
+  // 폭을 확정하지 못했을 때 Bit Depth 열에 그대로 보여 줄 식.
+  std::string widthExpr;
+  WidthState widthState = WidthState::Unresolved;
   std::string declaration;
   std::string range;
   std::string array;

@@ -1,80 +1,38 @@
 #include "WidthCalculator.h"
 #include <map>
-#include <optional>
 #include <string>
-#include <cstdlib>
-#include <optional>
-#include "ExpressionEval.h"
 #include "RangeParser.h"
-#include "WidthDetail.h"
 #include "WidthInternal.h"
 
 namespace vpe {
-namespace {
-using Vars = std::map<std::string, long long>;
-
-Vars mergeVars(const Vars& defines, const Vars& params) {
-  Vars v = defines;
-  for (const auto& kv : params) { v[kv.first] = kv.second; }
-  return v;
-}
-
-std::optional<long long> dimSize(const RangeDim& d, const Vars& vars) {
-  auto msb = evalExpr(d.msb, vars);
-  if (!msb.has_value()) { return std::nullopt; }
-  if (!d.hasColon) { return *msb; }
-  auto lsb = evalExpr(d.lsb, vars);
-  if (!lsb.has_value()) { return std::nullopt; }
-  return std::llabs(*msb - *lsb) + 1;
-}
-
-bool evalDims(const std::vector<RangeDim>& in, const Vars& vars,
-              std::vector<long long>& out, std::string& bad) {
-  for (const RangeDim& d : in) {
-    auto sz = dimSize(d, vars);
-    if (!sz.has_value()) {
-      bad = d.msb + (d.hasColon ? ":" + d.lsb : "");
-      return false;
-    }
-    out.push_back(*sz);
+WidthResult computeWidth(const RawPort& port,
+                         const std::map<std::string, long long>& params,
+                         const std::map<std::string, long long>& defineInts) {
+  // 1) interface 포트는 폭을 숫자로 확정하지 않는다.
+  if (port.isInterface) { return widthdetail::interfaceResult(port); }
+  // 2) 범위·배열 구문을 먼저 검증한다(원본 표현 보존).
+  const RangeParseResult rr = parseRange(port.rangeText);
+  const RangeParseResult ar = parseRange(port.arrayText);
+  const std::string orig = widthdetail::combineOriginal(rr, ar);
+  if (rr.state == WidthState::Invalid) {
+    return widthdetail::invalidWidth("범위식 오류: " + rr.error, orig);
   }
-  return true;
-}
-}  // namespace
-
-WidthResult computeWidth(const RawPort& port, const Vars& params,
-                         const Vars& defineInts) {
-  // 1) interface 는 폭을 정할 수 없다.
-  if (port.isInterface) {
-    WidthResult r = widthdetail::unknownResult("interface 포트");
-    r.detail = "방향 interface, " + port.interfaceName;
-    return r;
+  if (ar.state == WidthState::Invalid) {
+    return widthdetail::invalidWidth("배열 범위식 오류: " + ar.error, orig);
   }
-  // 2) 범위·배열이 없으면 스칼라/타입 폭으로 판정한다.
-  auto dims = parseRangeDims(port.rangeText);
-  auto arr = parseRangeDims(port.arrayText);
-  if (dims.empty() && arr.empty()) {
+  if (rr.state == WidthState::Unsupported) {
+    return widthdetail::unsupportedWidth(rr.error, orig);
+  }
+  if (ar.state == WidthState::Unsupported) {
+    return widthdetail::unsupportedWidth(ar.error, orig);
+  }
+  // 3) 범위·배열이 없으면 스칼라/타입 폭으로 판정한다.
+  if (rr.dims.empty() && ar.dims.empty()) {
     return widthdetail::scalarOrType(port);
   }
-  // 3) 각 차원 크기를 계산해 곱한다.
-  Vars vars = mergeVars(defineInts, params);
-  std::vector<long long> dimSizes;
-  std::vector<long long> arrSizes;
-  std::string bad;
-  bool okDims = evalDims(dims, vars, dimSizes, bad);
-  bool okArr = evalDims(arr, vars, arrSizes, bad);
-  if (!okDims || !okArr) {
-    return widthdetail::fromSlang(port, "범위식 평가 실패: " + bad);
-  }
-  long long total = 1;
-  for (long long s : dimSizes) { total *= s; }
-  for (long long s : arrSizes) { total *= s; }
-  WidthResult r;
-  r.parsed = true;
-  r.value = total;
-  r.known = total > 0;
-  r.detail = describeWidth(dimSizes, arrSizes);
-  if (total <= 0) { r.unknownReason = "계산된 폭이 0 이하"; }
-  return r;
+  // 4) 각 차원 식을 평가한다. 실패해도 숫자를 추측하지 않는다.
+  std::map<std::string, long long> vars = defineInts;
+  for (const auto& kv : params) { vars[kv.first] = kv.second; }
+  return widthdetail::evalRangeDims(rr, ar, vars);
 }
 }  // namespace vpe
