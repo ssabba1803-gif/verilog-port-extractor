@@ -1,5 +1,6 @@
 #include "SlangCollectInternal.h"
 #include "SourceSnapshot.h"
+#include "SourceKeyword.h"
 #ifdef VPE_HAS_SLANG
 #include <cctype>
 #include <cstring>
@@ -46,7 +47,8 @@ size_t lastDeclKeyword(const std::string& text, size_t before) {
   for (const char* kw : {"input", "output", "inout", "ref"}) {
     size_t p = text.rfind(kw, before);
     while (p != std::string::npos &&
-           ((p > 0 && ident(text[p - 1])) ||
+           (isSuppressedKeyword(text, p) ||
+            (p > 0 && ident(text[p - 1])) ||
             (p + std::strlen(kw) < text.size() &&
              ident(text[p + std::strlen(kw)])))) {
       p = p == 0 ? std::string::npos : text.rfind(kw, p - 1);

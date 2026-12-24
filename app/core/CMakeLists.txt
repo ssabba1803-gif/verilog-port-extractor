@@ -87,6 +87,8 @@ set(VPE_CORE_SOURCES
   "parser/SlangPortSource.cpp"
   "parser/SourceSnapshot.cpp"
   "parser/SourceSnapshot.h"
+  "parser/SourceKeyword.cpp"
+  "parser/SourceKeyword.h"
   "parser/SourceSanitizer.cpp"
   "parser/SourceSanitizer.h"
   "parser/VerilogPreflight.cpp"
