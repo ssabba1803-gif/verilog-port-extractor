@@ -4,38 +4,25 @@
 #include "LlmService.h"
 
 void AppController::startLlm() {
-  if (!result_.saved) { return; }
+  if (!llmToggle_) { markLlmSkipped("건너뜀 (사용자 끔)"); return; }
   if (profiles_.empty() || config_.profileName.empty()) {
-    llmStatus_ = "건너뜀 (LLM 프로필 없음)";
-    setStep(6, "skipped");
-    appendLog("LLM 점검 건너뜀: 프로필 없음");
-    pushUi();
-    emit stepsChanged();
+    markLlmSkipped("건너뜀 (LLM 프로필 없음)");
     return;
   }
   const vpe::LlmProfile& prof = profiles_[profileIndex_];
   if (prof.model.empty()) {
-    llmStatus_ = "건너뜀 (모델 이름 없음)";
-    setStep(6, "skipped");
-    pushUi();
-    emit stepsChanged();
+    markLlmSkipped("건너뜀 (모델 이름 없음)");
     return;
   }
 #ifdef VPE_COMPANY_PC
   if (prof.allowRemote || prof.isRemote()) {
-    llmStatus_ = "건너뜀 (회사 PC는 원격 LLM 금지)";
-    setStep(6, "skipped");
-    pushUi();
-    emit stepsChanged();
+    markLlmSkipped("건너뜀 (회사 PC는 원격 LLM 금지)");
     return;
   }
 #endif
   QString key = apiKeyFor(profileIndex_);
   if (prof.needsApiKey && key.isEmpty()) {
-    llmStatus_ = "건너뜀 (API 키 없음)";
-    setStep(6, "skipped");
-    pushUi();
-    emit stepsChanged();
+    markLlmSkipped("건너뜀 (API 키 없음)");
     return;
   }
   std::vector<std::string> warnings;
@@ -51,6 +38,10 @@ void AppController::startLlm() {
     result_.llmResults[i].status = vpe::LlmStatus::Checking;
   }
   llmStatus_ = "점검 중";
+  llmBadge_ = "점검 중";
+  llmBadgeKind_ = "checking";
+  llmSummary_ = QString("모듈 %1개 LLM 점검 중 (저장 전에도 결과는 갱신됩니다)")
+      .arg(result_.modules.size());
   llmCancelable_ = true;
   setStep(6, "progress");
   appendLog("LLM 점검 시작: " + QString::fromStdString(prof.model));

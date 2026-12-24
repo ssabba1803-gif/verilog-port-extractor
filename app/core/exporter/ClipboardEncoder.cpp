@@ -19,7 +19,7 @@ std::string encodePortsTsv(const ModuleInfo& m,
                            bool includeHeader) {
   std::string out;
   if (includeHeader) {
-    out += "Direction\tBit Depth\tSignal Name\tDescription\n";
+    out += "Direction\tBit Depth\tSignal Name\n";
   }
   auto rows = buildPortsRows(m);
   for (size_t i = 0; i < rows.size(); ++i) {
@@ -29,9 +29,9 @@ std::string encodePortsTsv(const ModuleInfo& m,
     }
     if (!take) { continue; }
     const PortsRow& r = rows[i];
-    out += cleanCell(r.direction) + "\t" + r.bitDepth + "\t" +
-           cleanCell(r.name) + "\t" +
-           cleanCell(guardFormula(r.description)) + "\n";
+    out += guardFormula(cleanCell(r.direction)) + "\t" +
+           guardFormula(cleanCell(r.bitDepth)) + "\t" +
+           guardFormula(cleanCell(r.name)) + "\n";
   }
   return out;
 }

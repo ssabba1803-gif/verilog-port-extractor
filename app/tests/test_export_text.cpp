@@ -37,22 +37,24 @@ TEST(ClipboardEncoder, TsvHeaderSelectionAndGuard) {
   p1.name = "clk";
   p1.bitDepth = 1;
   p1.widthKnown = true;
-  p1.comment = "clock";
   PortInfo p2;
   p2.direction = "output";
   p2.name = "y";
   p2.widthKnown = false;
   p2.parseStatus = "unknown";
-  p2.comment = "=cmd\tx";
   m.ports = {p1, p2};
   std::string all = encodePortsTsv(m, {}, true);
-  EXPECT_NE(all.find("Direction\tBit Depth\tSignal Name\tDescription"),
+  EXPECT_NE(all.find("Direction\tBit Depth\tSignal Name\n"),
             std::string::npos);
-  EXPECT_NE(all.find("input\t1\tclk\tclock"), std::string::npos);
-  EXPECT_NE(all.find("output\tunknown\ty\t'=cmd x"), std::string::npos);
+  EXPECT_EQ(all.find("Description"), std::string::npos);
+  EXPECT_NE(all.find("input\t1\tclk\n"), std::string::npos);
+  EXPECT_NE(all.find("output\tunknown\ty\n"), std::string::npos);
   std::string only = encodePortsTsv(m, {1}, false);
   EXPECT_EQ(only.find("clk"), std::string::npos);
-  EXPECT_NE(only.find("'=cmd x"), std::string::npos);
+  EXPECT_NE(only.find("output\tunknown\ty"), std::string::npos);
+  p1.name = "=evil";
+  std::string guarded = encodePortsTsv(m, {0}, false);
+  EXPECT_NE(guarded.find("'=evil"), std::string::npos);
 }
 
 TEST(ReportBuilder, RowsIncludeCoreItems) {

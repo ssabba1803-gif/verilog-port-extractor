@@ -13,3 +13,15 @@ QString AppController::firstErrorMessage() {
   }
   return "알 수 없는 오류";
 }
+
+void AppController::openModuleChoice() {
+  moduleChoiceOpen_ = true;
+  candidates_.clear();
+  for (const std::string& c : result_.candidateModules) {
+    candidates_ << QString::fromStdString(c);
+  }
+  for (const vpe::ModuleInfo& m : result_.modules) {
+    candidates_ << QString::fromStdString(m.name);
+  }
+  pushUi();
+}

@@ -23,24 +23,17 @@ GlassPanel {
       Item { Layout.preferredWidth: 22; height: 1 }
       Text {
         text: "Direction"; color: Theme.textDim; font.pixelSize: 12
-        Layout.preferredWidth: 84
+        Layout.preferredWidth: 110
       }
       Text {
         text: "Bit Depth"; color: Theme.textDim; font.pixelSize: 12
-        Layout.preferredWidth: 76
+        Layout.preferredWidth: 96
       }
       Text {
         text: "Signal Name"; color: Theme.textDim; font.pixelSize: 12
-        Layout.preferredWidth: 190
-      }
-      Text {
-        text: "Description"; color: Theme.textDim; font.pixelSize: 12
         Layout.fillWidth: true
       }
-      Text {
-        text: "상태"; color: Theme.textDim; font.pixelSize: 12
-        Layout.preferredWidth: 60
-      }
+      Item { Layout.preferredWidth: 22; height: 1 }
     }
     ListView {
       id: list

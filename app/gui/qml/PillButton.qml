@@ -4,6 +4,7 @@ Rectangle {
   id: btn
   property string text: ""
   property bool primary: false
+  property bool highlight: false
   signal clicked()
 
   implicitHeight: 40
@@ -12,14 +13,15 @@ Rectangle {
   color: !enabled ? "#18FFFFFF"
       : (primary ? Theme.accent : "#18FFFFFF")
   border.width: primary ? 0 : 1
-  border.color: "#30FFFFFF"
+  border.color: highlight ? Theme.accent : "#30FFFFFF"
   opacity: enabled ? 1.0 : 0.45
 
   Text {
     id: label
     anchors.centerIn: parent
     text: btn.text
-    color: btn.primary ? Theme.accentDark : Theme.textMain
+    color: btn.primary ? Theme.accentDark
+        : (btn.highlight ? Theme.accent : Theme.textMain)
     font.pixelSize: 14
     font.bold: btn.primary
   }

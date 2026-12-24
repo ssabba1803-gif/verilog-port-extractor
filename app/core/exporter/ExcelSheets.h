@@ -6,10 +6,10 @@
 #include <xlsxwriter.h>
 
 namespace vpe {
-void writePortsSheet(lxw_workbook* wb, const std::string& name,
-                     const ModuleInfo& module);
-void writeDetailsSheet(lxw_workbook* wb, const ExcelBook& book);
-void writeReportSheet(lxw_workbook* wb, const ExcelBook& book);
-void writeChangesSheet(lxw_workbook* wb, const ExcelBook& book);
+lxw_error writePortsSheet(lxw_workbook* wb, const std::string& name,
+                          const ModuleInfo& module);
+lxw_error writeDetailsSheet(lxw_workbook* wb, const ExcelBook& book);
+lxw_error writeReportSheet(lxw_workbook* wb, const ExcelBook& book);
+lxw_error writeChangesSheet(lxw_workbook* wb, const ExcelBook& book);
 }  // namespace vpe
 #endif

@@ -6,10 +6,10 @@
 class Worker : public QThread {
   Q_OBJECT
  public:
+  // 분석만 수행한다. Excel 저장은 사용자가 [Excel 저장]을 누를 때만 한다.
   Worker(QString path, vpe::ExtractConfig config, QString tempBase,
-         bool autoSaveClean, QObject* parent = nullptr);
+         QObject* parent = nullptr);
   vpe::ExtractResult result;
-  bool saved = false;
   int exitCode = 0;  // 0 성공, 1 경고, 2 오류
   QString errorText;
 
@@ -24,5 +24,4 @@ class Worker : public QThread {
   QString path_;
   vpe::ExtractConfig config_;
   QString tempBase_;
-  bool autoSaveClean_ = false;
 };

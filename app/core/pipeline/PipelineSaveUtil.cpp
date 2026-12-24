@@ -21,6 +21,25 @@ void restoreBackup(const OutputPlan& plan) {
 }
 }  // namespace
 
+std::string rollbackExcel(const OutputPlan& xp, bool& restored) {
+  std::string rbErr;
+  const bool hadBackup = !xp.backupPath.empty();
+  if (hadBackup) {
+    restored = moveReplace(xp.backupPath, xp.finalPath, rbErr);
+  } else {
+    restored = removeFile(xp.finalPath);
+    rbErr = "삭제 실패";
+  }
+  if (restored) {
+    return hadBackup ? "이전 파일 복원됨: " + xp.finalPath
+                     : "새 파일 삭제됨: " + xp.finalPath;
+  }
+  return hadBackup
+      ? "백업 복원 실패: " + xp.finalPath + " / 백업 " +
+        xp.backupPath + " (" + rbErr + ")"
+      : "새 파일 삭제 실패: " + xp.finalPath + " (파일 남아 있음)";
+}
+
 std::string outDirOf(const ExtractConfig& cfg, const std::string& input) {
   if (!cfg.outputDir.empty()) { return cfg.outputDir; }
   return pathToUtf8(pathFromUtf8(input).parent_path());

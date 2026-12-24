@@ -25,6 +25,9 @@ void AppController::setOption(const QString& key, const QVariant& value) {
     modelName_ = value.toString();
     if (!profiles_.empty()) { profiles_[profileIndex_].model =
         modelName_.toStdString(); }
+  } else if (key == "llmEnabled") {
+    applyLlmToggle(value.toBool());
+    return;
   } else if (key == "timeoutSec") {
     timeoutSec_ = vpe::clampTimeoutSec(value.toInt());
     settings_.setLlmTimeoutSec(timeoutSec_);

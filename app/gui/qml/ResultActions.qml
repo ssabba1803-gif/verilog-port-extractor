@@ -10,8 +10,30 @@ RowLayout {
   spacing: 10
 
   PillButton {
+    text: "전체 복사"
+    highlight: true
+    onClicked: {
+      app.selectRows([])
+      app.copyRows(actions.headerOn)
+    }
+  }
+  PillButton {
+    text: "선택 복사"
+    onClicked: app.copyRows(actions.headerOn)
+  }
+  ToggleSwitch {
+    checked: actions.headerOn
+    onToggled: function (v) { actions.headerToggled(v) }
+  }
+  Text {
+    text: "머리글 포함"
+    color: Theme.textBody
+    font.pixelSize: 12
+  }
+  Item { Layout.fillWidth: true }
+  PillButton {
     visible: actions.ui.canSave === true
-    text: "저장"
+    text: actions.ui.saved === true ? "Excel 다시 저장" : "Excel 저장"
     primary: true
     onClicked: app.saveNow()
   }
@@ -24,27 +46,6 @@ RowLayout {
     text: "폴더 열기"
     onClicked: app.openPath("folder")
   }
-  PillButton {
-    text: "선택 복사"
-    onClicked: app.copyRows(actions.headerOn)
-  }
-  PillButton {
-    text: "전체 복사"
-    onClicked: {
-      app.selectRows([])
-      app.copyRows(actions.headerOn)
-    }
-  }
-  ToggleSwitch {
-    checked: actions.headerOn
-    onToggled: function (v) { actions.headerToggled(v) }
-  }
-  Text {
-    text: "머리글 포함"
-    color: Theme.textBody
-    font.pixelSize: 12
-  }
-  Item { Layout.fillWidth: true }
   PillButton {
     text: "새 파일"
     onClicked: app.reset()

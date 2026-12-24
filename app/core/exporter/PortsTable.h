@@ -8,7 +8,6 @@ struct PortsRow {
   std::string direction;
   std::string bitDepth;
   std::string name;
-  std::string description;
 };
 
 struct DetailsRow {
@@ -29,6 +28,7 @@ struct DetailsRow {
 
 std::string bitDepthText(const PortInfo& p);
 bool isNumericText(const std::string& s);
+bool parseDoubleStrict(const std::string& s, double& out);
 std::vector<PortsRow> buildPortsRows(const ModuleInfo& m);
 std::vector<DetailsRow> buildDetailsRows(
     const std::vector<ModuleInfo>& modules);

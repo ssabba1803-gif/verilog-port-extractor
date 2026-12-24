@@ -26,8 +26,18 @@ bool saveExtractOutputs(const ExtractConfig& cfg, ExtractResult& result,
     error = err;
     return false;
   }
-  if (!commitPlan(xp, err) || !commitPlan(tp, err)) {
+  if (!commitPlan(xp, err)) {
     error = err;
+    return false;
+  }
+  if (!commitPlan(tp, err)) {
+    bool restored = false;
+    std::string rb = rollbackExcel(xp, restored);
+    std::string txtState = fileExists(tp.finalPath) ? "있음" : "없음";
+    error = err + " / Excel 롤백: " + rb + " / TXT(" + tp.finalPath +
+            ") " + txtState + (fileExists(tp.tempPath)
+                ? " / 임시 파일 남음: " + tp.tempPath : "");
+    error = (restored ? "" : "양쪽 파일 상태 확인 필요 — ") + error;
     return false;
   }
   result.outputs.xlsx = xp.finalPath;

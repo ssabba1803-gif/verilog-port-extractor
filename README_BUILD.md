@@ -87,17 +87,42 @@ build\msvc-release\app\cli\Release\port_extract.exe
   - 수동 지정: `-DVPE_COMPANY_PC=ON` 또는 `-DVPE_COMPANY_PC=OFF`
   `third_party/`와 `build/`는 `.gitignore`에 들어 있다.
 
-## 5. windeployqt 배포 (오프라인 PC)
+## 5. 포터블 `.zip` 패키징 (오프라인 PC 배포)
+
+배포는 설치 파일이 아니라 **포터블 `.zip`**이다. 회사용(`company`)과 집용(`home`) 두 zip을 만든다.
+
+| 배포본 | 프리셋 | `VPE_COMPANY_PC` |
+|---|---|---|
+| `VPE-<ver>-win64-company.zip` | `msvc-company-release` | `ON` (원격 LLM 프로필·호출 차단) |
+| `VPE-<ver>-win64-home.zip` | `msvc-home-release` | `OFF` (사용자가 확인한 원격 프로필 허용) |
 
 ```powershell
-cd build\msvc-release\app\gui\Release
-windeployqt.exe --qmldir ..\..\..\..\..\app\gui\qml port_extractor_gui.exe
-# (slang/libxlsxwriter/OpenXLSX가 DLL이면 같은 폴더에 복사한다)
+# 1) 해당 프리셋으로 구성·빌드
+cmake --preset msvc-company-release
+cmake --build --preset msvc-company-release
+
+# 2) GUI 폴더에 Qt 런타임 배치
+cd build\msvc-company-release\app\gui\Release
+windeployqt.exe --qmldir ..\..\..\..\..\app\gui\qml --release port_extractor_gui.exe
+
+# 3) CLI와 라이선스 문서를 같은 폴더에 복사
+Copy-Item ..\..\cli\Release\port_extract.exe .
+Copy-Item ..\..\..\..\..\LICENSE, ..\..\..\..\..\README.md, `
+          ..\..\..\..\..\SECURITY.md .
+
+# 4) 폴더를 zip으로 묶기 (7-Zip 예)
+7z a ..\..\..\..\..\VPE-1.0.0-win64-company.zip .\*
 ```
 
+- 같은 절차를 `msvc-home-release` 프리셋으로 반복하면 `...-home.zip`이 열린다.
+- `third_party` 라이브러리가 DLL로 빌드되면 해당 DLL도 같은 폴더에 복사한다.
+- zip에는 소스(`app/`), `docs/`, `third_party/`, `build/`를 넣지 않는다.
 - 배포 전 라이선스(Qt LGPL, slang MIT, libxlsxwriter/OpenXLSX/GoogleTest BSD)를 사내 절차로 확인한다.
-- 인터넷이 끊긴 PC에서 설치 없이 실행되는지 확인한다.
-- CLI만 배포할 때는 `port_extract.exe`와 Qt Core/Network DLL, MSVC 런타임을 복사한다.
+- 인터넷이 끊긴 PC에서 압축을 풀고 `port_extractor_gui.exe`를 실행해 동작하는지 확인한다.
+- 사용자 설정은 레지스트리(`HKCU\Software\SolSol\VerilogPortExtractor`)와
+  `%APPDATA%\SolSol\VerilogPortExtractor\profiles.json`에, API 키는 Windows Credential Manager에만
+  저장되며 zip에는 들어가지 않는다.
+- CLI만 배포할 때는 `port_extract.exe`와 Qt Core/Network DLL, MSVC 런타임을 같은 폴더에 둔다.
 
 ## 6. Linux GCC/Clang 빌드 (개발·검증용)
 
@@ -150,7 +175,8 @@ PortSymbol, Type, SourceManager)를 사용한다. slang 버전에 따라 아래�
 ## 9. 컴파일 확인이 필요한 기타 어댑터
 
 - `Excel*.cpp`: libxlsxwriter C API 시그니처(`workbook_new_opt`, `worksheet_write_*`,
-  `worksheet_freeze_panes`, `worksheet_autofilter`, `worksheet_set_column`).
+  `worksheet_freeze_panes`, `worksheet_autofilter`, `worksheet_set_column`)와 반환 `lxw_error`
+  처리(`LXW_NO_ERROR`/`LXW_ERROR_PARAMETER_VALIDATION`/`LXW_ERROR_MEMORY_MALLOC_FAILED`).
 - `PreviousReader.cpp`/`PreviousDetails.cpp`: OpenXLSX `XLDocument`, `workbook()`,
   `worksheet()`, `rowCount()`, `cell(XLCellReference)`.
 - `CredentialStoreWin.cpp`: `CredWriteW/CredReadW/CredDeleteW` (Advapi32 링크).

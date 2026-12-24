@@ -30,6 +30,8 @@ bool readPreviousWorkbook(const std::string& path,
         if (p.name.empty()) { continue; }
         p.moduleName = xlsdetail::moduleFor(details, sheet, p.name);
         p.comment = xlsdetail::commentFor(details, p.moduleName, p.name);
+        // 3열 Ports 시트에는 Description이 없어 Details 주석으로 보완한다.
+        if (p.description.empty()) { p.description = p.comment; }
         out.push_back(p);
       }
     }

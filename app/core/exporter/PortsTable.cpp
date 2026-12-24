@@ -1,10 +1,23 @@
 #include "PortsTable.h"
+#include <exception>
 #include <string>
 
 namespace vpe {
 std::string bitDepthText(const PortInfo& p) {
   if (!p.widthKnown) { return "unknown"; }
   return std::to_string(p.bitDepth);
+}
+
+bool parseDoubleStrict(const std::string& s, double& out) {
+  try {
+    size_t used = 0;
+    const double v = std::stod(s, &used);
+    if (used != s.size()) { return false; }
+    out = v;
+    return true;
+  } catch (const std::exception&) {
+    return false;
+  }
 }
 
 bool isNumericText(const std::string& s) {
@@ -24,7 +37,6 @@ std::vector<PortsRow> buildPortsRows(const ModuleInfo& m) {
     r.direction = p.direction;
     r.bitDepth = bitDepthText(p);
     r.name = p.name;
-    r.description = p.comment;
     out.push_back(r);
   }
   return out;

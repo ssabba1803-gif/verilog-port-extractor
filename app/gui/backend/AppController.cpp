@@ -10,6 +10,7 @@ AppController::AppController(QObject* parent) : QObject(parent) {
   definesText_ = settings_.definesText();
   paramsText_ = settings_.paramsText();
   timeoutSec_ = vpe::clampTimeoutSec(settings_.llmTimeoutSec());
+  llmToggle_ = settings_.llmEnabled();
   loadProfilesFromDisk();
   statusText_ = "Verilog/SystemVerilog 파일을 선택하거나 끌어다 놓으세요";
 }
@@ -30,6 +31,10 @@ QVariantMap AppController::ui() const {
   m["excelPath"] = excelPath_;
   m["folderPath"] = folderPath_;
   m["llmStatus"] = llmStatus_;
+  m["llmBadge"] = llmBadge_;
+  m["llmBadgeKind"] = llmBadgeKind_;
+  m["llmSummary"] = llmSummary_;
+  m["llmEnabled"] = llmToggle_;
   m["llmCancelable"] = llmCancelable_;
   m["moduleLabel"] = moduleLabel_;
   m["moduleNames"] = moduleNames_;
@@ -62,7 +67,7 @@ vpe::ExtractConfig AppController::buildConfig(const QString& path) const {
   cfg.chunkCharLimit = 6000;
   if (!profiles_.empty()) {
     cfg.profileName = profiles_[profileIndex_].name;
-    cfg.llmEnabled = true;
+    cfg.llmEnabled = llmToggle_;
   }
   return cfg;
 }

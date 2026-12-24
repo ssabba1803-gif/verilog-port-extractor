@@ -1,6 +1,7 @@
 set(VPE_CORE_SOURCES
   "exporter/ClipboardEncoder.cpp"
   "exporter/ClipboardEncoder.h"
+  "exporter/ClipboardHtml.cpp"
   "exporter/DiffEngine.cpp"
   "exporter/DiffEngine.h"
   "exporter/ExcelBook.h"

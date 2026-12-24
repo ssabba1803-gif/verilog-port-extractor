@@ -45,6 +45,7 @@ ApplicationWindow {
         visible: (win.ui.screen || "drop") === "drop"
         statusText: win.ui.statusText || ""
         errorText: win.ui.errorText || ""
+        ui: win.ui
         onFileChosen: function (path) { app.startPath(path) }
       }
       ProgressScreen {

@@ -32,26 +32,22 @@ Rectangle {
     }
     Text {
       text: row.direction; color: Theme.textBody; font.pixelSize: 13
-      Layout.preferredWidth: 84; elide: Text.ElideRight
+      Layout.preferredWidth: 110; elide: Text.ElideRight
     }
     Text {
       text: row.bitDepth; font.pixelSize: 13
       color: row.bitDepth === "unknown" ? Theme.warn : Theme.textMain
-      Layout.preferredWidth: 76
+      Layout.preferredWidth: 96
     }
     Text {
       text: row.name; color: Theme.textMain; font.pixelSize: 13
-      Layout.preferredWidth: 190; elide: Text.ElideRight
-    }
-    Text {
-      text: row.comment; color: Theme.textBody; font.pixelSize: 13
       Layout.fillWidth: true; elide: Text.ElideRight
     }
     Text {
       text: row.status.length > 0 ? "▲" : ""
       color: Theme.warn
       font.pixelSize: 13
-      Layout.preferredWidth: 60
+      Layout.preferredWidth: 22
     }
   }
 }

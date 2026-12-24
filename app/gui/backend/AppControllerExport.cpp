@@ -8,7 +8,8 @@
 #include "LlmService.h"
 
 void AppController::saveNow() {
-  if (busy_ || result_.saved || result_.status == "error") { return; }
+  if (busy_ || result_.status == "error" || result_.modules.empty()) { return; }
+  const bool resave = result_.saved;
   std::string err;
   bool ok = vpe::saveExtractOutputs(config_, result_, vpe::nowStamp(), err);
   if (!ok) {
@@ -17,14 +18,14 @@ void AppController::saveNow() {
     pushUi();
     return;
   }
-  canSave_ = false;
+  canSave_ = true;
+  errorText_.clear();
   excelPath_ = QString::fromStdString(result_.outputs.xlsx);
   folderPath_ = QFileInfo(inputPath_).absolutePath();
   setStep(5, "done");
-  appendLog("저장 완료: " + excelPath_);
+  appendLog((resave ? "다시 저장 완료: " : "저장 완료: ") + excelPath_);
   pushUi();
   emit stepsChanged();
-  startLlm();
 }
 
 void AppController::selectRows(const QVariantList& rows) {
@@ -38,10 +39,14 @@ void AppController::copyRows(bool includeHeader) {
   std::vector<int> rows;
   for (int i : selectedRows_) { rows.push_back(i); }
   const vpe::ModuleInfo& m = result_.modules[currentModule_];
+  const bool all = rows.empty();
   std::string tsv = vpe::encodePortsTsv(m, rows, includeHeader);
-  ClipboardCopier::copyText(QString::fromStdString(tsv));
-  appendLog(QString("클립보드 복사: %1행").arg(rows.empty()
-      ? m.ports.size() : rows.size()));
+  std::string html = vpe::encodeHtmlTable(m, rows, includeHeader);
+  ClipboardCopier::copyRichText(QString::fromStdString(tsv),
+                                QString::fromStdString(html));
+  appendLog(QString("%1 복사(표 서식 포함): %2행")
+      .arg(all ? "전체" : "선택")
+      .arg(all ? m.ports.size() : rows.size()));
   pushUi();
 }
 

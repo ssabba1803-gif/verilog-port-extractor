@@ -10,12 +10,14 @@ void AppController::onLlmModule(int index, const QVariantMap& map) {
   }
   appendLog("LLM " + QString::fromStdString(r.moduleName) + ": " +
             QString::fromStdString(vpe::llmStatusText(r.status)));
+  refreshLlmBadge();
   pushUi();
 }
 
 void AppController::onLlmAll(const QVariantList& list) {
   Q_UNUSED(list);
   llmCancelable_ = false;
+  if (!llmToggle_) { markLlmSkipped("건너뜀 (사용자 끔)"); return; }
   int passed = 0, mismatch = 0, failed = 0, skipped = 0;
   for (const vpe::LlmCheckResult& r : result_.llmResults) {
     if (r.status == vpe::LlmStatus::Passed) { ++passed; continue; }
@@ -26,6 +28,7 @@ void AppController::onLlmAll(const QVariantList& list) {
   QString text = QString("일치 %1 · 불일치 %2 · 실패 %3 · 건너뜀 %4")
       .arg(passed).arg(mismatch).arg(failed).arg(skipped);
   llmStatus_ = text;
+  refreshLlmBadge();
   bool bad = mismatch > 0 || failed > 0;
   setStep(6, bad ? "warning" : (skipped > 0 ? "skipped" : "done"));
   std::string note;
@@ -36,6 +39,9 @@ void AppController::onLlmAll(const QVariantList& list) {
   if (!note.empty()) {
     appendLog(QString::fromStdString(note));
     llmStatus_ += " · " + QString::fromStdString(note);
+  }
+  if (result_.saved) {
+    excelPath_ = QString::fromStdString(result_.outputs.xlsx);
   }
   pushUi();
   emit stepsChanged();

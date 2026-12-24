@@ -31,6 +31,7 @@ void validateAndDiff(const ExtractConfig& cfg,
                      const PreparedInputs& prep, ExtractResult& res);
 std::string outDirOf(const ExtractConfig& cfg, const std::string& input);
 bool commitPlan(const OutputPlan& plan, std::string& error);
+std::string rollbackExcel(const OutputPlan& xp, bool& restored);
 bool writePair(const std::string& xlsxTemp, const std::string& txtTemp,
                const ExtractConfig& cfg, const ExtractResult& res,
                std::string& error);

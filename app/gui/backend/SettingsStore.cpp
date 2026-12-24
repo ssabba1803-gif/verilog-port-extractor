@@ -23,6 +23,10 @@ int SettingsStore::llmTimeoutSec() const {
   return s_.value("llm/timeoutSec", 300).toInt();
 }
 
+bool SettingsStore::llmEnabled() const {
+  return s_.value("llm/enabled", true).toBool();
+}
+
 QString SettingsStore::lastDir() const {
   return s_.value("lastDir").toString();
 }
@@ -45,6 +49,10 @@ void SettingsStore::setProfileName(const QString& v) {
 
 void SettingsStore::setLlmTimeoutSec(int v) {
   s_.setValue("llm/timeoutSec", v);
+}
+
+void SettingsStore::setLlmEnabled(bool v) {
+  s_.setValue("llm/enabled", v);
 }
 
 void SettingsStore::setLastDir(const QString& v) { s_.setValue("lastDir", v); }

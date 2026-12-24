@@ -28,19 +28,20 @@ void AppController::startPath(const QString& path) {
   errorText_.clear();
   warningText_.clear();
   llmStatus_.clear();
+  llmBadge_.clear();
+  llmBadgeKind_.clear();
+  llmSummary_.clear();
   excelPath_.clear();
   folderPath_.clear();
   canSave_ = false;
   appendLog("분석 시작: " + local);
-  startWorker(local, config_, false);
+  startWorker(local, config_);
 }
 
 void AppController::startWorker(const QString& path,
-                                const vpe::ExtractConfig& cfg,
-                                bool autoSaveClean) {
+                                const vpe::ExtractConfig& cfg) {
   busy_ = true;
-  worker_ = new Worker(path, cfg, fromStd(vpe::tempBaseDir()),
-                       autoSaveClean, this);
+  worker_ = new Worker(path, cfg, fromStd(vpe::tempBaseDir()), this);
   connect(worker_, &Worker::step, this, &AppController::onStep);
   connect(worker_, &QThread::finished, this, &AppController::onWorkerDone);
   worker_->start();
@@ -58,17 +59,11 @@ void AppController::onStep(int index, const QString& state) {
 void AppController::onWorkerDone() {
   busy_ = false;
   result_ = worker_->result;
-  bool saved = worker_->saved;
   if (!worker_->errorText.isEmpty()) { errorText_ = worker_->errorText; }
   worker_->deleteLater();
   worker_ = nullptr;
-  if (result_.needsModuleChoice) {
-    moduleChoiceOpen_ = true;
-    candidates_.clear();
-    for (const std::string& c : result_.candidateModules) {
-      candidates_ << fromStd(c);
-    }
-    pushUi();
+  if (result_.needsModuleChoice || result_.modules.size() > 1) {
+    openModuleChoice();
     return;
   }
   if (result_.status == "error") {
@@ -79,10 +74,9 @@ void AppController::onWorkerDone() {
     return;
   }
   applyResult();
-  canSave_ = !saved;
+  canSave_ = true;
   screen_ = "result";
   pushUi();
-  if (saved) { startLlm(); return; }
-  llmStatus_ = "저장을 누른 뒤 LLM 점검을 실행합니다";
-  pushUi();
+  if (!llmToggle_) { markLlmSkipped("건너뜀 (사용자 끔)"); return; }
+  startLlm();
 }

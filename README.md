@@ -23,15 +23,47 @@ C++20 / CMake / Qt 6 Quick(QML) 기반이며 Windows(MSVC 2022)와 Linux(GCC)에
 - **저장 안전장치**: 임시 파일에 쓴 뒤 교체, 기존 파일 백업(`_backup_<stamp>`), 파일이 열려
   있으면 `_<stamp>` 새 이름 저장, 점검 사이 사용자가 수정/열었으면 `_checked` 이름 저장.
   임시 작업 폴더는 `vpe_<날짜>_<시각>_<ms>_<PID>_<랜덤hex>`로 고유하게 만든다.
-- **출력**: 모듈별 `Ports_*` 시트(방향/Bit Depth/Signal Name/Description), `Details`, `Report`,
-  `Changes` 시트를 가진 `.xlsx`, `_report.txt`, 클립보드용 TSV 복사(수식 주입 방지).
+- **미리보기 우선 UX**: 파일을 끌어다 놓으면 자동 저장 없이 바로 포트 미리보기 표를 보여 준다.
+  - **3열 표**: `Direction | Bit Depth | Signal Name` (설명 주석은 `Details` 시트에 유지).
+  - **`[Excel 저장]` 버튼**을 눌러야만 `.xlsx`와 `_report.txt`를 저장한다. 이미 저장했으면
+    `[Excel 다시 저장]`으로 최신 내용을 갱신한다.
+  - **`[전체 복사]` / `[선택 복사]`**: 클립보드에 HTML 표(굵은 머리글·배경색·얇은 테두리·정렬·
+    수식 방지)와 TSV 폴백을 함께 넣어 Excel/Word/Outlook/Notion에 표 디자인 그대로 붙여넣는다.
+    `머리글 포함` 토글은 기본 ON이다.
+  - **단일 모듈 중심**: 후보가 여러 개면 라디오 선택으로 1개 모듈을 고른다(코어/CLI `--top`의
+    다중 지정 호환성은 그대로 유지).
+- **LLM 점검 토글(기본 ON)**: 파싱 직후 미리보기를 먼저 표시하고, 토글이 ON일 때만 백그라운드로
+  LLM 점검을 실행해 상태 배지(`점검 중`/`일치`/`불일치-확인 필요`/`건너뜀`)와 요약 의견을 얹는다.
+  토글이 OFF면 호출을 건너뛰고 `건너뜀(사용자 끔)`을 표시한다. 점검 완료 시 사용자가 이미
+  저장한 경우에만 `_checked` 안전 재저장을 수행한다.
+- **출력**: 모듈별 `Ports_*` 시트(3열: Direction / Bit Depth / Signal Name), `Details`(Source/
+  Range/Array/Data Type/Parse Status/Warning/Comment 포함), `Report`, `Changes` 시트를 가진
+  `.xlsx`, `_report.txt`, 클립보드 복사(수식 주입 방지).
 - **LLM 점검(선택)**: OpenAI 호환 `/chat/completions`로 포트 추출 결과를 교차 점검하고
   `일치/불일치/실패/건너뜀`을 기록한다. 취소 시 즉시 중단하고 남은 모듈을 건너뜀으로 남긴다.
   HTTP 2xx 상태를 명시 검증하고 오류 본문은 노출하지 않는다. timeout은 1~3600초로 제한한다.
+  자동 리다이렉트를 차단하고(`ManualRedirectPolicy`) 응답 크기는 4 MiB로 제한한다.
   원격 여부는 URL 파서(RFC 3986 authority 분리)로 판정해 `127.0.0.1.evil.example`,
   `localhost.evil.example`, `127.0.0.1@evil.example` 같은 우회를 모두 원격으로 차단한다.
 - **회사 PC 보호(`VPE_COMPANY_PC`, 기본 ON)**: 원격 LLM 프로필 로드·저장과 GUI·CLI 원격 호출을
   모두 막는다. 집 개인 PC는 `VPE_COMPANY_PC=OFF`(`msvc-home-release`)로 명시해야 한다.
+
+## 배포 형태 — 포터블 `.zip`
+
+설치 프로그램 없이 압축을 풀어 바로 실행하는 **포터블 `.zip`**으로 배포한다. 두 가지 빌드를 만든다.
+
+| 배포본 | 빌드 프리셋 | `VPE_COMPANY_PC` | 원격 LLM |
+|---|---|---|---|
+| `company` (회사용) | `msvc-company-release` | `ON` | 모든 원격 프로필·호출 차단 |
+| `home` (집용) | `msvc-home-release` | `OFF` | 사용자가 확인한 원격 프로필만 허용 |
+
+- 압축 파일 이름 예: `VPE-1.0.0-win64-company.zip`, `VPE-1.0.0-win64-home.zip`.
+- 내용: `port_extractor_gui.exe`, `port_extract.exe`, Qt/서드파티 DLL과 `platforms`·`qml` 플러그인,
+  `LICENSE`, `README.md`, `SECURITY.md` (소스와 `docs/`는 넣지 않는다).
+- 사용자 설정은 zip에 들어가지 않는다. 설정은 실행 PC의 `HKCU\Software\SolSol\VerilogPortExtractor`
+  레지스트리와 `%APPDATA%\SolSol\VerilogPortExtractor\profiles.json`에, API 키는 Windows
+  Credential Manager에 각각 저장된다.
+- 만드는 절차는 [README_BUILD.md](README_BUILD.md)의 “포터블 `.zip` 패키징” 절을 본다.
 
 ## 예제 18종 (fixtures / expected)
 

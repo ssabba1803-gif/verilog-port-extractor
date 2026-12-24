@@ -28,16 +28,21 @@ ColumnLayout {
       kind: "error"
       label: "오류"
     }
-    Text {
-      text: screen.ui.llmStatus || ""
-      color: Theme.textBody
-      font.pixelSize: 12
-    }
-    PillButton {
-      visible: screen.ui.llmCancelable === true
-      text: "점검 취소"
-      onClicked: app.cancelLlm()
-    }
+  }
+
+  LlmStatusBar {
+    Layout.fillWidth: true
+    ui: screen.ui
+  }
+
+  Text {
+    visible: screen.ui.saved === true
+    Layout.fillWidth: true
+    text: "저장됨: " + (screen.ui.excelPath || "")
+          + "  ·  내용이 바뀌었으면 [Excel 다시 저장]으로 갱신하세요"
+    color: Theme.textDim
+    font.pixelSize: 12
+    elide: Text.ElideMiddle
   }
 
   PortTable {

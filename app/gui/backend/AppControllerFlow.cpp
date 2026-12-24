@@ -15,7 +15,7 @@ void AppController::chooseModule(const QString& name) {
   config_.topModules = {name.toStdString()};
   resetSteps();
   screen_ = "progress";
-  startWorker(inputPath_, config_, false);
+  startWorker(inputPath_, config_);
 }
 
 void AppController::recompute() {
@@ -27,7 +27,7 @@ void AppController::recompute() {
   config_ = cfg;
   resetSteps();
   screen_ = "progress";
-  startWorker(inputPath_, config_, false);
+  startWorker(inputPath_, config_);
 }
 
 void AppController::reset() {
@@ -38,6 +38,10 @@ void AppController::reset() {
   errorText_.clear();
   warningText_.clear();
   llmStatus_.clear();
+  llmBadge_.clear();
+  llmBadgeKind_.clear();
+  llmSummary_.clear();
+  moduleChoiceOpen_ = false;
   excelPath_.clear();
   folderPath_.clear();
   canSave_ = false;
@@ -65,7 +69,8 @@ void AppController::applyResult() {
     if (d.severity == vpe::Severity::Warning) { ++warns; }
   }
   warningText_ = warns > 0
-      ? QString("경고 %1건 — 확인 후 저장 버튼을 누르세요").arg(warns) : "";
+      ? QString("경고 %1건 — 미리보기를 확인하고 필요하면 [Excel 저장]")
+            .arg(warns) : "";
   statusText_ = result_.status == "ok" ? "완료" : "경고 있음";
 }
 
