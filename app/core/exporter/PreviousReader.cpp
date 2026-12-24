@@ -9,6 +9,7 @@ namespace vpe {
 bool readPreviousWorkbook(const std::string& path,
                           std::vector<PreviousPort>& out,
                           std::string& error) {
+  out.clear();
   try {
     OpenXLSX::XLDocument doc;
     doc.open(path);
@@ -49,7 +50,7 @@ bool readPreviousWorkbook(const std::string& path,
                           std::vector<PreviousPort>& out,
                           std::string& error) {
   (void)path;
-  (void)out;
+  out.clear();
   error = "OpenXLSX가 연결되지 않았습니다";
   return false;
 }

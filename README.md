@@ -123,11 +123,12 @@ ctest --preset msvc-release --output-on-failure
 
 ## CI
 
-`.github/workflows/windows-build.yml`은 GitHub Actions `windows-2022`에서
-Qt 6.8.0(`win64_msvc2022_64`), GoogleTest v1.15.2, slang v9.0, libxlsxwriter v1.2.2,
-OpenXLSX v0.3.2로 Debug/Release 빌드와 `ctest`를 수행한다.
-현재 저장소 토큰 권한(`workflows` 없음) 때문에 이 워크플로 파일은 `main`이 아닌
-별도 브랜치 `ci/windows-build-workflow`에 보관한다.
+`.github/workflows/quality.yml`은 `main`에 push하거나 pull request를 만들 때
+소스 줄 수·줄 길이·중첩 조건·expected JSON·CMake 소스 등록 일치를 검사한다.
+slang, Excel 라이브러리, Qt는 저장소에 포함하지 않는 오프라인 반입 의존성이므로
+전체 Windows 빌드와 `ctest`는 [README_BUILD.md](README_BUILD.md)의 준비된 PC에서
+실행한다. 의존성 반입 아카이브를 CI에 제공할 수 있게 되면 Windows Debug/Release와
+`ctest`를 추가한다.
 
 ## 라이선스·보안
 

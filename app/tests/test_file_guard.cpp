@@ -26,6 +26,19 @@ TEST(BackupPlanner, BackupAndLockedFallback) {
   EXPECT_TRUE(p3.usesTimestampedName);
 }
 
+TEST(BackupPlanner, ExistingNamesGetSafeSuffixes) {
+  fs::path dir = fs::temp_directory_path() / "vpe_plan_collision";
+  fs::remove_all(dir);
+  fs::create_directories(dir);
+  std::string d = dir.string();
+  writeAllBytes((dir / "foo_backup_S.xlsx").string(), "old");
+  writeAllBytes((dir / "foo.tmp_S.xlsx").string(), "temp");
+  auto p = planOutput(d, "foo", ".xlsx", true, false, "S");
+  EXPECT_NE(p.backupPath, (dir / "foo_backup_S.xlsx").string());
+  EXPECT_NE(p.tempPath, (dir / "foo.tmp_S.xlsx").string());
+  fs::remove_all(dir);
+}
+
 TEST(FileHash, StableHex) {
   EXPECT_EQ(hashBytes("abc"), hashBytes("abc"));
   EXPECT_NE(hashBytes("abc"), hashBytes("abd"));

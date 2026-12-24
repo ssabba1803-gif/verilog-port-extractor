@@ -1,0 +1,18 @@
+{
+  "module": "source_span",
+  "severity": "ok",
+  "ports": [
+    {
+      "name": "data",
+      "direction": "input",
+      "width": 8,
+      "status": "ok"
+    },
+    {
+      "name": "out",
+      "direction": "output",
+      "width": 4,
+      "status": "ok"
+    }
+  ]
+}

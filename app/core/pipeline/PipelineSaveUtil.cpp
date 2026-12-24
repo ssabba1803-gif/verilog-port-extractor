@@ -8,8 +8,13 @@
 namespace vpe {
 namespace pipeline {
 std::string outDirOf(const ExtractConfig& cfg, const std::string& input) {
-  if (!cfg.outputDir.empty()) { return cfg.outputDir; }
-  return pathToUtf8(pathFromUtf8(input).parent_path());
+  namespace fs = std::filesystem;
+  fs::path dir = cfg.outputDir.empty() ? pathFromUtf8(input).parent_path()
+                                      : pathFromUtf8(cfg.outputDir);
+  if (dir.empty()) { dir = fs::current_path(); }
+  std::error_code ec;
+  fs::create_directories(dir, ec);
+  return pathToUtf8(fs::absolute(dir, ec));
 }
 
 bool writePair(const std::string& xlsxTemp, const std::string& txtTemp,

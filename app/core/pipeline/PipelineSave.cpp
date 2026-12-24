@@ -1,6 +1,8 @@
+#include <filesystem>
 #include "../exporter/SheetNames.h"
 #include "../file_guard/FileGuard.h"
 #include "../file_guard/FileLockChecker.h"
+#include "../file_guard/PathUtil.h"
 #include "../file_guard/TimeStamp.h"
 #include "ExtractPipeline.h"
 #include "PipelineCommit.h"
@@ -13,8 +15,10 @@ bool saveExtractOutputs(const ExtractConfig& cfg, ExtractResult& result,
                         const std::string& stamp, std::string& error) {
   const std::string dir = outDirOf(cfg, result.inputFile);
   const std::string base = outputBaseName(result.inputFile);
-  const std::string xFinal = dir + "/" + base + ".xlsx";
-  const std::string tFinal = dir + "/" + base + "_report.txt";
+  const std::filesystem::path outputDir = pathFromUtf8(dir);
+  const std::string xFinal = pathToUtf8(outputDir / (base + ".xlsx"));
+  const std::string tFinal =
+      pathToUtf8(outputDir / (base + "_report.txt"));
   OutputPlan xp = planOutput(dir, base, ".xlsx", fileExists(xFinal),
                              isFileLocked(xFinal), stamp);
   OutputPlan tp = planOutput(dir, base + "_report", ".txt",

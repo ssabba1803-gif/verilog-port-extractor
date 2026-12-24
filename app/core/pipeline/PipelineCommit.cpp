@@ -8,13 +8,13 @@ CommitOutcome commitOutput(const OutputPlan& plan) {
   CommitOutcome out;
   std::string err;
   const bool hadBackup = !plan.backupPath.empty();
-  if (hadBackup && !moveReplace(plan.finalPath, plan.backupPath, err)) {
+  if (hadBackup && !moveExclusive(plan.finalPath, plan.backupPath, err)) {
     out.error = "기존 파일 백업 실패: " + plan.finalPath + " (" + err + ")";
     out.state = "기존 파일 유지, 임시 파일 정리";
     removeFile(plan.tempPath);
     return out;
   }
-  if (moveReplace(plan.tempPath, plan.finalPath, err)) {
+  if (moveExclusive(plan.tempPath, plan.finalPath, err)) {
     out.ok = true;
     out.state = "저장됨";
     return out;
@@ -22,7 +22,7 @@ CommitOutcome commitOutput(const OutputPlan& plan) {
   out.error = "최종 파일 교체 실패: " + plan.finalPath + " (" + err + ")";
   bool restored = false;
   if (hadBackup) {
-    restored = moveReplace(plan.backupPath, plan.finalPath, err);
+    restored = moveExclusive(plan.backupPath, plan.finalPath, err);
   } else {
     restored = !fileExists(plan.finalPath) || removeFile(plan.finalPath);
   }
@@ -42,7 +42,9 @@ bool rollbackOutput(const OutputPlan& plan, std::string& state) {
   const bool hadBackup = !plan.backupPath.empty();
   bool ok = false;
   if (hadBackup) {
-    ok = moveReplace(plan.backupPath, plan.finalPath, err);
+    const bool removed = !fileExists(plan.finalPath) ||
+                         removeFile(plan.finalPath);
+    ok = removed && moveExclusive(plan.backupPath, plan.finalPath, err);
   } else {
     ok = !fileExists(plan.finalPath) || removeFile(plan.finalPath);
   }

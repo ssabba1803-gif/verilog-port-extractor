@@ -13,6 +13,8 @@ namespace slangdetail {
 std::string dirText(slang::ast::ArgumentDirection dir);
 void fillPort(const slang::ast::PortSymbol& p,
               const slang::SourceManager& sm, RawPort& out);
+void fillSourceRanges(const slang::ast::PortSymbol& p,
+                      const slang::SourceManager& sm, RawPort& out);
 void fillInterfacePort(const slang::ast::InterfacePortSymbol& p,
                        const slang::SourceManager& sm, RawPort& out);
 void collectDiags(slang::ast::Compilation& comp,

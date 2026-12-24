@@ -33,8 +33,9 @@ std::string outputBaseName(const std::string& inputPath) {
 std::string fitSheetName(const std::string& raw,
                          std::set<std::string>& used) {
   std::string base = sanitize(raw);
-  for (int n = 0; n < 100; ++n) {
+  for (int n = 0; ; ++n) {
     std::string suffix = (n == 0) ? "" : "_" + std::to_string(n + 1);
+    if (suffix.size() >= 31) { continue; }
     size_t maxBase = 31 - suffix.size();
     std::string head =
         base.size() > maxBase ? base.substr(0, maxBase) : base;
@@ -44,7 +45,6 @@ std::string fitSheetName(const std::string& raw,
     used.insert(key);
     return cand;
   }
-  return base.substr(0, 31);
 }
 
 std::vector<std::string> makePortsSheetNames(
