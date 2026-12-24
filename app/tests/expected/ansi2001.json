@@ -1,0 +1,56 @@
+{
+  "module": "ansi2001",
+  "severity": "ok",
+  "ports": [
+    {
+      "name": "clk",
+      "direction": "input",
+      "width": 1,
+      "status": "ok"
+    },
+    {
+      "name": "din",
+      "direction": "input",
+      "width": 8,
+      "status": "ok",
+      "comment": "data in"
+    },
+    {
+      "name": "addr",
+      "direction": "output",
+      "width": 3,
+      "status": "ok",
+      "comment": "address out"
+    },
+    {
+      "name": "io_bus",
+      "direction": "inout",
+      "width": 4,
+      "status": "ok"
+    },
+    {
+      "name": "sel",
+      "direction": "input",
+      "width": 4,
+      "status": "ok"
+    },
+    {
+      "name": "a",
+      "direction": "input",
+      "width": 1,
+      "status": "ok"
+    },
+    {
+      "name": "b",
+      "direction": "input",
+      "width": 1,
+      "status": "ok"
+    },
+    {
+      "name": "c",
+      "direction": "input",
+      "width": 1,
+      "status": "ok"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+#include "AppController.h"
+
+void AppController::searchPorts(const QString& text) {
+  preview_->setSearch(text);
+}
+
+QString AppController::firstErrorMessage() {
+  for (const vpe::Diagnostic& d : result_.diagnostics) {
+    if (d.severity == vpe::Severity::Error) {
+      return QString::fromStdString(d.message) + "\n" +
+             QString::fromStdString(d.fixHint);
+    }
+  }
+  return "알 수 없는 오류";
+}

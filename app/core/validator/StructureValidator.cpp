@@ -1,0 +1,65 @@
+#include "StructureValidator.h"
+#include "DiagnosticMapper.h"
+
+namespace vpe {
+namespace {
+bool isBlank(const std::string& s) {
+  for (char c : s) {
+    if (c != ' ' && c != '\t' && c != '\n' && c != '\r') { return false; }
+  }
+  return true;
+}
+
+Diagnostic portDiag(const PortInfo& p, Severity sev,
+                    const std::string& msg, const std::string& hint) {
+  return makeDiag(sev, "검증", p.sourceFile, p.sourceLine, 0, msg, hint);
+}
+
+void checkDuplicate(const ModuleInfo& m, const PortInfo& p,
+                    std::vector<Diagnostic>& out) {
+  size_t count = 0;
+  for (const PortInfo& q : m.ports) {
+    if (q.name == p.name) { ++count; }
+  }
+  if (count < 2) { return; }
+  out.push_back(portDiag(p, Severity::Error,
+      "중복 포트: " + p.name, "같은 이름의 포트 선언을 하나로 정리하세요"));
+}
+}  // namespace
+
+void validateSourceText(const std::string& file, const std::string& text,
+                        std::vector<Diagnostic>& diags) {
+  if (!isBlank(text)) { return; }
+  diags.push_back(makeDiag(Severity::Error, "검증", file, 0, 0,
+      "빈 파일입니다", "내용이 있는 소스 파일을 선택하세요"));
+}
+
+std::vector<Diagnostic> validateModules(
+    const std::vector<ModuleInfo>& modules) {
+  std::vector<Diagnostic> out;
+  for (const ModuleInfo& m : modules) {
+    if (m.ports.empty()) {
+      out.push_back(makeDiag(Severity::Warning, "검증", m.sourceFile,
+          m.sourceLine, 0, "모듈 " + m.name + "에 포트가 없습니다",
+          "모듈 선언을 확인하세요"));
+    }
+    for (const PortInfo& p : m.ports) {
+      checkDuplicate(m, p, out);
+      if (p.direction.empty()) {
+        out.push_back(portDiag(p, Severity::Error,
+            "방향 선언 누락: " + p.name, "input/output/inout를 명시하세요"));
+      }
+      if (p.parseStatus == "error" || (p.widthKnown && p.bitDepth <= 0)) {
+        out.push_back(portDiag(p, Severity::Error,
+            "계산된 폭이 0 이하: " + p.name,
+            "범위식과 parameter 값을 확인하세요"));
+      }
+      if (p.parseStatus != "unknown") { continue; }
+      out.push_back(portDiag(p, Severity::Warning,
+          "폭 미정(unknown): " + p.name + " - " + p.warning,
+          "빠진 define·parameter 값을 미리보기에서 입력하세요"));
+    }
+  }
+  return out;
+}
+}  // namespace vpe

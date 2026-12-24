@@ -1,0 +1,20 @@
+{
+  "module": "comment_trap",
+  "severity": "ok",
+  "ports": [
+    {
+      "name": "a",
+      "direction": "input",
+      "width": 1,
+      "status": "ok",
+      "comment": "input fake_b in comment"
+    },
+    {
+      "name": "y",
+      "direction": "output",
+      "width": 1,
+      "status": "ok",
+      "comment": "string \"fake_c\" should not count"
+    }
+  ]
+}

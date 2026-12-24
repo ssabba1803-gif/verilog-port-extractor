@@ -1,0 +1,28 @@
+#pragma once
+#include <QAbstractTableModel>
+#include <QString>
+#include <vector>
+#include "../../core/types/PortInfo.h"
+
+class PreviewModel : public QAbstractTableModel {
+  Q_OBJECT
+ public:
+  enum RoleId {
+    DirectionRole = Qt::UserRole + 1, BitDepthRole, NameRole,
+    CommentRole, StatusRole
+  };
+  explicit PreviewModel(QObject* parent = nullptr);
+  int rowCount(const QModelIndex& parent = QModelIndex()) const override;
+  int columnCount(const QModelIndex& parent = QModelIndex()) const override;
+  QVariant data(const QModelIndex& index, int role) const override;
+  QHash<int, QByteArray> roleNames() const override;
+  Q_INVOKABLE void setSearch(const QString& text);
+  void setPorts(std::vector<vpe::PortInfo> ports);
+  int portCount() const;
+
+ private:
+  void rebuildVisible();
+  std::vector<vpe::PortInfo> ports_;
+  std::vector<int> visible_;
+  QString search_;
+};

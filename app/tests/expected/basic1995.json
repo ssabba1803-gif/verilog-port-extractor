@@ -1,0 +1,41 @@
+{
+  "module": "basic1995",
+  "severity": "ok",
+  "ports": [
+    {
+      "name": "clk",
+      "direction": "input",
+      "width": 1,
+      "status": "ok",
+      "comment": "system clock"
+    },
+    {
+      "name": "rst_n",
+      "direction": "input",
+      "width": 1,
+      "status": "ok",
+      "comment": ""
+    },
+    {
+      "name": "data_in",
+      "direction": "input",
+      "width": 8,
+      "status": "ok",
+      "comment": "parallel input byte"
+    },
+    {
+      "name": "data_out",
+      "direction": "output",
+      "width": 8,
+      "status": "ok",
+      "comment": ""
+    },
+    {
+      "name": "valid",
+      "direction": "output",
+      "width": 1,
+      "status": "ok",
+      "comment": ""
+    }
+  ]
+}

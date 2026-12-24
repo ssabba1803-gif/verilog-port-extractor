@@ -1,0 +1,36 @@
+{
+  "module": "inherit_decl",
+  "severity": "ok",
+  "ports": [
+    {
+      "name": "a",
+      "direction": "input",
+      "width": 1,
+      "status": "ok"
+    },
+    {
+      "name": "b",
+      "direction": "input",
+      "width": 1,
+      "status": "ok"
+    },
+    {
+      "name": "c",
+      "direction": "input",
+      "width": 4,
+      "status": "ok"
+    },
+    {
+      "name": "d",
+      "direction": "input",
+      "width": 4,
+      "status": "ok"
+    },
+    {
+      "name": "y",
+      "direction": "output",
+      "width": 8,
+      "status": "ok"
+    }
+  ]
+}

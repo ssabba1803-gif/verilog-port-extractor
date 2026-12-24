@@ -1,0 +1,27 @@
+{
+  "module": "ifdef_test",
+  "severity": "ok",
+  "defines": {
+    "WIDE": "1"
+  },
+  "ports": [
+    {
+      "name": "a",
+      "direction": "input",
+      "width": 1,
+      "status": "ok"
+    },
+    {
+      "name": "wide_only",
+      "direction": "input",
+      "width": 16,
+      "status": "ok"
+    },
+    {
+      "name": "y",
+      "direction": "output",
+      "width": 1,
+      "status": "ok"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "module": "clog2_macro",
+  "severity": "ok",
+  "defines": {
+    "DEPTH": "16"
+  },
+  "ports": [
+    {
+      "name": "ptr",
+      "direction": "input",
+      "width": 4,
+      "status": "ok",
+      "comment": "pointer"
+    },
+    {
+      "name": "word",
+      "direction": "output",
+      "width": 16,
+      "status": "ok"
+    }
+  ]
+}

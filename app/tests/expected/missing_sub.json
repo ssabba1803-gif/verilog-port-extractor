@@ -1,0 +1,24 @@
+{
+  "module": "missing_sub",
+  "severity": "warning",
+  "ports": [
+    {
+      "name": "clk",
+      "direction": "input",
+      "width": 1,
+      "status": "ok"
+    },
+    {
+      "name": "d",
+      "direction": "input",
+      "width": 8,
+      "status": "ok"
+    },
+    {
+      "name": "q",
+      "direction": "output",
+      "width": 8,
+      "status": "ok"
+    }
+  ]
+}

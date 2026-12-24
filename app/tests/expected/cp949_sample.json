@@ -1,0 +1,19 @@
+{
+  "module": "cp949_sample",
+  "severity": "ok",
+  "skipComments": true,
+  "ports": [
+    {
+      "name": "clk",
+      "direction": "input",
+      "width": 1,
+      "status": "ok"
+    },
+    {
+      "name": "y",
+      "direction": "output",
+      "width": 1,
+      "status": "ok"
+    }
+  ]
+}
