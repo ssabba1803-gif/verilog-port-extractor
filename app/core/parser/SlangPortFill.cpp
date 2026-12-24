@@ -3,6 +3,7 @@
 #ifdef VPE_HAS_SLANG
 #include <fstream>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace vpe {
@@ -39,12 +40,15 @@ std::string bracketsBetween(const std::string& line, size_t a, size_t b) {
 }
 
 size_t declKeywordStart(const std::string& line, size_t before) {
-  size_t best = 0;
-  for (const char* kw : {"input", "output", "inout", "ref"}) {
-    size_t p = line.rfind(kw, before);
-    if (p != std::string::npos && p + 8 > best) { best = p + 1; }
+  size_t bestStart = 0;
+  size_t bestEnd = 0;
+  for (std::string_view kw : {"input", "output", "inout", "ref"}) {
+    const size_t p = line.rfind(kw.data(), before, kw.size());
+    if (p == std::string::npos || p + kw.size() > before) { continue; }
+    const size_t end = p + kw.size();
+    if (end > bestEnd) { bestEnd = end; bestStart = p; }
   }
-  return best;
+  return bestStart;
 }
 
 void sourceRanges(const SourceManager& sm, const ast::PortSymbol& p,
@@ -69,8 +73,7 @@ void sourceRanges(const SourceManager& sm, const ast::PortSymbol& p,
 void fillPort(const ast::PortSymbol& p, const SourceManager& sm,
               RawPort& out) {
   out.name = std::string(p.name);
-  out.direction = p.isInterface() ? "interface" : dirText(p.direction);
-  out.isInterface = p.isInterface();
+  out.direction = dirText(p.direction);
   out.sourceLine = static_cast<int>(sm.getLineNumber(p.location));
   out.sourceColumn = static_cast<int>(sm.getColumnNumber(p.location));
   const ast::Type& t = p.getType();
@@ -79,10 +82,6 @@ void fillPort(const ast::PortSymbol& p, const SourceManager& sm,
   out.declaration = out.typeText + " " + out.name;
   auto width = t.getBitWidth();
   out.slangWidth = width ? static_cast<int>(*width) : -1;
-  if (p.isInterface()) {
-    out.interfaceName = t.getCanonicalType().toString();
-    return;
-  }
   sourceRanges(sm, p, out);
 }
 }  // namespace slangdetail

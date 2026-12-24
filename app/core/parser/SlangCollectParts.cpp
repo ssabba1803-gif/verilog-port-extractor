@@ -1,6 +1,8 @@
 #include "SlangCollectInternal.h"
 
 #ifdef VPE_HAS_SLANG
+#include <slang/ast/symbols/CompilationUnitSymbols.h>
+
 namespace vpe {
 namespace slangdetail {
 using namespace slang;
@@ -29,12 +31,35 @@ void collectDiags(ast::Compilation& comp, const SourceManager& sm,
   }
 }
 
+void fillInterfacePort(const ast::InterfacePortSymbol& p,
+                       const SourceManager& sm, RawPort& out) {
+  const std::string iface =
+      p.interfaceDef ? std::string(p.interfaceDef->name) : "interface";
+  out.name = std::string(p.name);
+  out.direction = "interface";
+  out.isInterface = true;
+  out.interfaceName = iface;
+  out.dataType = iface;
+  out.sourceLine = static_cast<int>(sm.getLineNumber(p.location));
+  out.sourceColumn = static_cast<int>(sm.getColumnNumber(p.location));
+  out.typeText = iface;
+  if (!p.modport.empty()) { out.typeText += "." + std::string(p.modport); }
+  out.declaration = out.typeText + " " + out.name;
+}
+
 void collectOne(const ast::InstanceSymbol& inst, const SourceManager& sm,
                 RawModule& m) {
-  for (const ast::PortSymbol* p : inst.body.getPortList()) {
+  for (const ast::Symbol* sym : inst.body.getPortList()) {
     RawPort rp;
-    fillPort(*p, sm, rp);
-    m.ports.push_back(rp);
+    if (sym->kind == ast::SymbolKind::Port) {
+      fillPort(sym->as<ast::PortSymbol>(), sm, rp);
+      m.ports.push_back(rp);
+      continue;
+    }
+    if (sym->kind == ast::SymbolKind::InterfacePort) {
+      fillInterfacePort(sym->as<ast::InterfacePortSymbol>(), sm, rp);
+      m.ports.push_back(rp);
+    }
   }
   for (const ast::Symbol& member : inst.body.members()) {
     if (member.kind != ast::SymbolKind::Parameter) { continue; }

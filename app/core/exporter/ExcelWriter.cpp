@@ -1,18 +1,49 @@
 #include "ExcelWriter.h"
 
 #ifdef VPE_HAS_XLSXWRITER
+#include <algorithm>
+#include <filesystem>
 #include "ExcelSheets.h"
 #include "SheetNames.h"
+#ifdef _WIN32
+#include "../file_guard/FileGuard.h"
+#include "../file_guard/TimeStamp.h"
+#endif
 
 namespace vpe {
+namespace {
+#ifdef _WIN32
+std::string asciiTempPath(const std::string& finalPath) {
+  namespace fs = std::filesystem;
+  const fs::path target(std::u8string(finalPath.begin(), finalPath.end()));
+  const fs::path dir = target.parent_path();
+  const std::u8string dirU8 = dir.u8string();
+  const bool asciiDir = !dirU8.empty() &&
+      std::all_of(dirU8.begin(), dirU8.end(),
+                  [](char8_t c) { return c < 0x80; });
+  const std::string name = "vpe_" + nowStamp() + ".xlsx";
+  if (asciiDir) { return (dir / name).string(); }
+  return (fs::temp_directory_path() / name).string();
+}
+#endif
+}  // namespace
+
 bool writeExcelWorkbook(const std::string& path, const ExcelBook& book,
                         std::string& error) {
+#ifdef _WIN32
+  const std::string writePath = asciiTempPath(path);
+#else
+  const std::string writePath = path;
+#endif
   lxw_workbook_options opts{};
   opts.strings_to_formulas = 0;
   opts.strings_to_urls = 0;
-  lxw_workbook* wb = workbook_new_opt(path.c_str(), &opts);
+  lxw_workbook* wb = workbook_new_opt(writePath.c_str(), &opts);
   if (wb == nullptr) {
     error = "Excel 파일을 만들 수 없음: " + path;
+#ifdef _WIN32
+    removeFile(writePath);
+#endif
     return false;
   }
   std::vector<std::string> mods;
@@ -27,8 +58,17 @@ bool writeExcelWorkbook(const std::string& path, const ExcelBook& book,
   lxw_error err = workbook_close(wb);
   if (err != LXW_NO_ERROR) {
     error = "Excel 저장 실패: " + path;
+#ifdef _WIN32
+    removeFile(writePath);
+#endif
     return false;
   }
+#ifdef _WIN32
+  if (!moveReplace(writePath, path, error)) {
+    removeFile(writePath);
+    return false;
+  }
+#endif
   return true;
 }
 }  // namespace vpe

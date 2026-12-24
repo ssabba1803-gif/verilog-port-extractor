@@ -14,10 +14,12 @@ void applyOptions(const FrontendOptions& opts, slang::driver::Driver& d) {
     d.sourceLoader.addFiles(f);
   }
   for (const auto& kv : opts.defines) {
-    d.preprocessorOptions.defines.push_back({kv.first, kv.second});
+    const std::string def =
+        kv.second.empty() ? kv.first : kv.first + "=" + kv.second;
+    d.options.defines.push_back(def);
   }
   for (const std::string& inc : opts.includeDirs) {
-    d.preprocessorOptions.additionalIncludePaths.push_back(inc);
+    (void)d.sourceManager.addUserDirectories(inc);
   }
 }
 

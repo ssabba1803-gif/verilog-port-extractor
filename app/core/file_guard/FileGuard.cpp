@@ -16,7 +16,7 @@ bool moveReplace(const std::string& src, const std::string& dst,
                  std::string& error) {
 #ifdef _WIN32
   if (MoveFileExW(toPath(src).c_str(), toPath(dst).c_str(),
-                  MOVEFILE_REPLACE_EXISTING)) {
+                  MOVEFILE_REPLACE_EXISTING | MOVEFILE_COPY_ALLOWED)) {
     return true;
   }
   error = "파일 이동 실패: " + dst;
