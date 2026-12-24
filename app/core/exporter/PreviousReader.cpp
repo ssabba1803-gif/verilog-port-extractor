@@ -15,6 +15,7 @@ bool readPreviousWorkbook(const std::string& path,
     doc.open(path);
     std::vector<xlsdetail::DetailRow> details;
     xlsdetail::readDetails(doc, details);
+    xlsdetail::DetailIndex detailIndex = xlsdetail::indexDetails(details);
     auto wb = doc.workbook();
     for (const std::string& sheet : wb.worksheetNames()) {
       bool isPorts = sheet == "Ports" || sheet.rfind("Ports_", 0) == 0;
@@ -29,8 +30,10 @@ bool readPreviousWorkbook(const std::string& path,
         p.name = xlsdetail::cellText(ws, r, 3);
         p.description = xlsdetail::cellText(ws, r, 4);
         if (p.name.empty()) { continue; }
-        p.moduleName = xlsdetail::moduleFor(details, sheet, p.name);
-        p.comment = xlsdetail::commentFor(details, p.moduleName, p.name);
+        p.moduleName = xlsdetail::moduleFor(details, detailIndex, sheet,
+                                            p.name);
+        p.comment = xlsdetail::commentFor(details, detailIndex, p.moduleName,
+                                          p.name);
         // 3열 Ports 시트에는 Description이 없어 Details 주석으로 보완한다.
         if (p.description.empty()) { p.description = p.comment; }
         out.push_back(p);

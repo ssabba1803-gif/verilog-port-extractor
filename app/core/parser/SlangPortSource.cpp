@@ -1,20 +1,13 @@
 #include "SlangCollectInternal.h"
+#include "SourceSnapshot.h"
 #ifdef VPE_HAS_SLANG
 #include <cctype>
 #include <cstring>
-#include <fstream>
 #include <vector>
 namespace vpe {
 namespace slangdetail {
 namespace {
 using namespace slang;
-std::vector<std::string> readLines(const std::string& path) {
-  std::vector<std::string> lines;
-  std::ifstream in(path);
-  std::string line;
-  while (std::getline(in, line)) { lines.push_back(line); }
-  return lines;
-}
 bool ident(char c) {
   return std::isalnum(static_cast<unsigned char>(c)) || c == '_' || c == '$';
 }
@@ -68,16 +61,15 @@ void fillSourceRanges(const ast::PortSymbol& p, const SourceManager& sm,
   std::string file(sm.getFileName(p.location));
   int lineNo = static_cast<int>(sm.getLineNumber(p.location));
   if (file.empty() || lineNo <= 0) { return; }
-  std::vector<std::string> lines = readLines(file);
-  if (static_cast<size_t>(lineNo) > lines.size()) { return; }
-  size_t local = exactName(lines[lineNo - 1], out.name,
+  auto snapshot = sourceSnapshotFor(file);
+  if (!snapshot || static_cast<size_t>(lineNo) > snapshot->lines.size()) {
+    return;
+  }
+  size_t local = exactName(snapshot->lines[lineNo - 1], out.name,
       static_cast<size_t>(sm.getColumnNumber(p.location)));
   if (local == std::string::npos) { return; }
-  std::string text; size_t lineStart = 0;
-  for (size_t i = 0; i < lines.size(); ++i) {
-    if (i + 1 < static_cast<size_t>(lineNo)) lineStart += lines[i].size() + 1;
-    text += lines[i] + '\n';
-  }
+  const std::string& text = snapshot->text;
+  size_t lineStart = snapshot->starts[lineNo - 1];
   auto namePos = lineStart + local; auto begin = lastDeclKeyword(text, namePos);
   if (begin == std::string::npos) { return; }
   out.rangeText = bracketsBetween(text, begin, namePos);

@@ -1,10 +1,8 @@
 #include "PreviousInternal.h"
-
 #ifdef VPE_HAS_OPENXLSX
 #include <cstdint>
 #include <sstream>
 #include <string>
-
 namespace vpe {
 namespace xlsdetail {
 std::string cellText(OpenXLSX::XLWorksheet& ws, uint32_t r, uint32_t c) {
@@ -24,7 +22,6 @@ std::string cellText(OpenXLSX::XLWorksheet& ws, uint32_t r, uint32_t c) {
   }
   return "";
 }
-
 void readDetails(OpenXLSX::XLDocument& doc,
                  std::vector<DetailRow>& out) {
   auto wb = doc.workbook();
@@ -40,7 +37,21 @@ void readDetails(OpenXLSX::XLDocument& doc,
     out.push_back(d);
   }
 }
-
+DetailIndex indexDetails(const std::vector<DetailRow>& rows) {
+  DetailIndex index;
+  for (size_t i = 0; i < rows.size(); ++i) {
+    index.byName[rows[i].name].push_back(i);
+  }
+  return index;
+}
+std::string moduleFor(const std::vector<DetailRow>& rows,
+                      const DetailIndex& index,
+                      const std::string& sheet, const std::string& name) {
+  if (sheet.rfind("Ports_", 0) == 0) { return sheet.substr(6); }
+  auto it = index.byName.find(name);
+  if (it == index.byName.end()) { return ""; }
+  return rows[it->second.front()].moduleName;
+}
 std::string moduleFor(const std::vector<DetailRow>& rows,
                       const std::string& sheet, const std::string& name) {
   if (sheet.rfind("Ports_", 0) == 0) { return sheet.substr(6); }
@@ -49,13 +60,23 @@ std::string moduleFor(const std::vector<DetailRow>& rows,
   }
   return "";
 }
-
 std::string commentFor(const std::vector<DetailRow>& rows,
                        const std::string& module, const std::string& name) {
   for (const DetailRow& d : rows) {
     if (d.name != name) { continue; }
     if (!module.empty() && d.moduleName != module) { continue; }
     return d.comment;
+  }
+  return "";
+}
+std::string commentFor(const std::vector<DetailRow>& rows,
+                       const DetailIndex& index,
+                       const std::string& module, const std::string& name) {
+  auto it = index.byName.find(name);
+  if (it == index.byName.end()) { return ""; }
+  for (size_t row : it->second) {
+    if (!module.empty() && rows[row].moduleName != module) { continue; }
+    return rows[row].comment;
   }
   return "";
 }
