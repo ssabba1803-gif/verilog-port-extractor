@@ -1,4 +1,5 @@
 #include "PortsText.h"
+#include <string>
 
 namespace vpe {
 std::string portLine(const PortInfo& p) {

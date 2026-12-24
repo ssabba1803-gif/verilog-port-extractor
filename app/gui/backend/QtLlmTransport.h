@@ -1,5 +1,7 @@
 #pragma once
 #include <QNetworkAccessManager>
+#include <QByteArray>
+#include <QString>
 #include <atomic>
 #include "../../core/llm/LlmTransport.h"
 

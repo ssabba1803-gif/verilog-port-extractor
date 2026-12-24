@@ -1,4 +1,6 @@
 #include "PortExtractor.h"
+#include <map>
+#include <string>
 #include "CommentMatcher.h"
 #include "WidthCalculator.h"
 

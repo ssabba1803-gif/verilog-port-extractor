@@ -1,4 +1,5 @@
 #include "PortsTable.h"
+#include <string>
 
 namespace vpe {
 std::string bitDepthText(const PortInfo& p) {

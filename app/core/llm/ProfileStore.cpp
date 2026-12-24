@@ -1,7 +1,9 @@
 #include "ProfileStore.h"
+#include <string>
 #include "../file_guard/TextFile.h"
 #include "JsonParser.h"
 #include "JsonWriter.h"
+#include "UrlHost.h"
 
 namespace vpe {
 namespace {
@@ -15,7 +17,8 @@ LlmProfile fromJson(const JsonValue& v) {
   p.allowRemote = v.find("allowRemote") ? v.find("allowRemote")->flag()
                                         : false;
   p.timeoutSec = v.find("timeoutSec")
-      ? static_cast<int>(v.find("timeoutSec")->number) : 300;
+      ? clampTimeoutSec(static_cast<int>(v.find("timeoutSec")->number))
+      : 300;
   return p;
 }
 
@@ -26,7 +29,8 @@ std::string toJson(const LlmProfile& p) {
          ", \"model\": " + jsonQuote(p.model) +
          ", \"needsApiKey\": " + (p.needsApiKey ? "true" : "false") +
          ", \"allowRemote\": " + (p.allowRemote ? "true" : "false") +
-         ", \"timeoutSec\": " + std::to_string(p.timeoutSec) + "}";
+         ", \"timeoutSec\": " + std::to_string(clampTimeoutSec(p.timeoutSec)) +
+         "}";
 }
 }  // namespace
 

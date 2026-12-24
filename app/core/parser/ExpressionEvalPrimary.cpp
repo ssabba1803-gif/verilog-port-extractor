@@ -1,4 +1,6 @@
 #include "ExprEvaluator.h"
+#include <optional>
+#include <string>
 
 namespace vpe {
 namespace {

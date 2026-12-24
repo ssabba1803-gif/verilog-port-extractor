@@ -1,6 +1,8 @@
 #include "PreviousReader.h"
 
 #ifdef VPE_HAS_OPENXLSX
+#include <cstdint>
+#include <exception>
 #include "PreviousInternal.h"
 
 namespace vpe {
@@ -12,7 +14,7 @@ bool readPreviousWorkbook(const std::string& path,
     doc.open(path);
     std::vector<xlsdetail::DetailRow> details;
     xlsdetail::readDetails(doc, details);
-    auto& wb = doc.workbook();
+    auto wb = doc.workbook();
     for (const std::string& sheet : wb.worksheetNames()) {
       bool isPorts = sheet == "Ports" || sheet.rfind("Ports_", 0) == 0;
       if (!isPorts) { continue; }

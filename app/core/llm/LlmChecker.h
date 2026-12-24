@@ -1,6 +1,8 @@
 #pragma once
+#include <atomic>
 #include <string>
 #include <vector>
+#include "../types/LlmCheckResult.h"
 #include "../types/LlmProfile.h"
 #include "HttpTypes.h"
 #include "LlmPrompt.h"
@@ -13,7 +15,8 @@ LlmCheckResult runLlmCheck(LlmTransport& transport,
                            const LlmProfile& profile,
                            const std::string& apiKey,
                            const LlmPromptInput& input,
-                           size_t maxChars);
+                           size_t maxChars,
+                           const std::atomic<bool>* cancel = nullptr);
 HttpResponse testProfileConnection(LlmTransport& transport,
                                    const LlmProfile& profile,
                                    const std::string& apiKey);

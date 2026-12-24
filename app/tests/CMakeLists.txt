@@ -7,6 +7,7 @@ set(VPE_TEST_SOURCES
   "test_export_text.cpp"
   "test_llm_json.cpp"
   "test_llm_response.cpp"
+  "test_llm_guard.cpp"
   "test_file_guard.cpp"
   "test_pipeline.cpp"
   "test_expected.cpp"

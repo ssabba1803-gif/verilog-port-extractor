@@ -1,4 +1,6 @@
 #include "ExcelSheets.h"
+#include <cstdint>
+#include <string>
 
 #ifdef VPE_HAS_XLSXWRITER
 #include "PortsTable.h"

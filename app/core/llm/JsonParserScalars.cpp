@@ -1,4 +1,6 @@
 #include <cctype>
+#include <optional>
+#include <string>
 #include "JsonParserClass.h"
 
 namespace vpe {
@@ -54,7 +56,6 @@ bool JsonParser::parseHex4(std::string& out) {
     else if (c >= 'A' && c <= 'F') { d = static_cast<unsigned>(c - 'A' + 10); }
     else { return false; }
     cp |= d;
-    return false;
   }
   pos_ += 4;
   appendUtf8(out, cp);

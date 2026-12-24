@@ -1,13 +1,15 @@
 #include "PreviousInternal.h"
 
 #ifdef VPE_HAS_OPENXLSX
+#include <cstdint>
 #include <sstream>
+#include <string>
 
 namespace vpe {
 namespace xlsdetail {
 std::string cellText(OpenXLSX::XLWorksheet& ws, uint32_t r, uint32_t c) {
   auto cell = ws.cell(OpenXLSX::XLCellReference(r, c));
-  auto type = cell.valueType();
+  auto type = cell.value().type();
   if (type == OpenXLSX::XLValueType::Empty) { return ""; }
   if (type == OpenXLSX::XLValueType::String) {
     return cell.value().get<std::string>();
@@ -25,7 +27,7 @@ std::string cellText(OpenXLSX::XLWorksheet& ws, uint32_t r, uint32_t c) {
 
 void readDetails(OpenXLSX::XLDocument& doc,
                  std::vector<DetailRow>& out) {
-  auto& wb = doc.workbook();
+  auto wb = doc.workbook();
   if (!wb.sheetExists("Details")) { return; }
   auto ws = wb.worksheet("Details");
   uint32_t last = ws.rowCount();

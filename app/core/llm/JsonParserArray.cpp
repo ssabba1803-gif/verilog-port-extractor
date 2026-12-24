@@ -1,4 +1,5 @@
 #include "JsonParserClass.h"
+#include <optional>
 
 namespace vpe {
 std::optional<JsonValue> JsonParser::parseArray() {

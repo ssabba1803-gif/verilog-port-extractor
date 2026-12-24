@@ -17,7 +17,14 @@ void AppController::saveProfile(const QString& apiKey, bool confirmed) {
   vpe::LlmProfile& p = profiles_[profileIndex_];
   p.baseUrl = serverUrl_.toStdString();
   p.model = modelName_.toStdString();
-  p.timeoutSec = timeoutSec_;
+  p.timeoutSec = vpe::clampTimeoutSec(timeoutSec_);
+#ifdef VPE_COMPANY_PC
+  if (p.isRemote() || p.allowRemote) {
+    connectionStatus_ = "회사 PC에서는 원격 LLM 프로필을 저장할 수 없습니다";
+    pushUi();
+    return;
+  }
+#endif
   if (p.isRemote() && !confirmed) {
     connectionStatus_ =
         "원격 서버 전송 확인이 필요합니다: "
@@ -42,6 +49,13 @@ void AppController::testConnection(const QString& apiKey) {
   p.baseUrl = serverUrl_.toStdString();
   p.model = modelName_.toStdString();
   p.timeoutSec = 8;
+#ifdef VPE_COMPANY_PC
+  if (p.isRemote() || p.allowRemote) {
+    connectionStatus_ = "회사 PC에서는 원격 LLM 서버에 연결할 수 없습니다";
+    pushUi();
+    return;
+  }
+#endif
   QtLlmTransport transport;
   std::string key = apiKey.isEmpty()
       ? apiKeyFor(profileIndex_).toStdString() : apiKey.toStdString();

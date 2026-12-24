@@ -24,7 +24,13 @@ ExtractResult analyzeInputs(const ExtractConfig& cfg, Frontend& frontend,
   }
   // 1) 파일 읽기 + UTF-8 통일
   notify(progress, 0, "progress");
-  std::string workDir = tempBase + "/vpe_" + nowStamp();
+  std::string workDir = makeUniqueTempDir(tempBase);
+  if (workDir.empty()) {
+    addError(res, "읽기", res.inputFile, "임시 작업 폴더 생성 실패");
+    notify(progress, 0, "error");
+    finishStatus(res);
+    return res;
+  }
   PreparedInputs prep = prepareInputs(cfg, workDir);
   for (const Diagnostic& d : prep.diagnostics) { res.diagnostics.push_back(d); }
   for (const SourceText& st : prep.sources) {

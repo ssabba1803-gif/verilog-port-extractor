@@ -39,12 +39,14 @@ size_t matchBrace(const std::string& s, size_t start) {
 std::string stripThinking(const std::string& text) {
   const std::string openTag = "<" "think" ">";
   const std::string closeTag = "<" "/think" ">";
+  // 코드 펜스(```json ... ```)는 내용을 지우지 않는다.
+  // 생각 태그만 제거하고 extractJsonObject가 펜스 안의 JSON을 뽑는다.
   std::string s = removeBlock(text, openTag, closeTag);
-  s = removeBlock(s, "```json", "```");
-  s = removeBlock(s, "```", "```");
   size_t endThink = s.rfind(closeTag);
-  if (endThink == std::string::npos) { return s; }
-  return s.substr(endThink + closeTag.size());
+  if (endThink != std::string::npos) {
+    return s.substr(endThink + closeTag.size());
+  }
+  return s;
 }
 
 std::string extractJsonObject(const std::string& text) {

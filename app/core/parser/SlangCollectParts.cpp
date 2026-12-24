@@ -1,4 +1,5 @@
 #include "SlangCollectInternal.h"
+#include <string>
 
 #ifdef VPE_HAS_SLANG
 #include <slang/ast/symbols/CompilationUnitSymbols.h>

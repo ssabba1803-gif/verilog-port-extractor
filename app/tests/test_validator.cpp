@@ -51,3 +51,17 @@ TEST(StructureValidator, UnknownIsWarningAndEmptyFileIsError) {
   ASSERT_EQ(fileDiags.size(), 1u);
   EXPECT_EQ(fileDiags[0].severity, Severity::Error);
 }
+
+TEST(StructureValidator, DuplicatePortReportedOnce) {
+  ModuleInfo m;
+  m.name = "top";
+  m.ports = {mkPort("dup", "input", 1, true, "ok"),
+             mkPort("dup", "input", 1, true, "ok"),
+             mkPort("dup", "input", 1, true, "ok")};
+  auto diags = validateModules({m});
+  int dupCount = 0;
+  for (const Diagnostic& d : diags) {
+    if (d.message.find("중복 포트") != std::string::npos) { ++dupCount; }
+  }
+  EXPECT_EQ(dupCount, 1);
+}

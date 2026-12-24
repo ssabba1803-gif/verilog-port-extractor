@@ -15,8 +15,13 @@ Diagnostic portDiag(const PortInfo& p, Severity sev,
   return makeDiag(sev, "검증", p.sourceFile, p.sourceLine, 0, msg, hint);
 }
 
-void checkDuplicate(const ModuleInfo& m, const PortInfo& p,
+// 같은 이름의 중복 포트는 첫 번째 포트에서 한 번만 보고한다.
+void checkDuplicate(const ModuleInfo& m, size_t index,
                     std::vector<Diagnostic>& out) {
+  const PortInfo& p = m.ports[index];
+  for (size_t k = 0; k < index; ++k) {
+    if (m.ports[k].name == p.name) { return; }
+  }
   size_t count = 0;
   for (const PortInfo& q : m.ports) {
     if (q.name == p.name) { ++count; }
@@ -43,8 +48,9 @@ std::vector<Diagnostic> validateModules(
           m.sourceLine, 0, "모듈 " + m.name + "에 포트가 없습니다",
           "모듈 선언을 확인하세요"));
     }
-    for (const PortInfo& p : m.ports) {
-      checkDuplicate(m, p, out);
+    for (size_t i = 0; i < m.ports.size(); ++i) {
+      const PortInfo& p = m.ports[i];
+      checkDuplicate(m, i, out);
       if (p.direction.empty()) {
         out.push_back(portDiag(p, Severity::Error,
             "방향 선언 누락: " + p.name, "input/output/inout를 명시하세요"));

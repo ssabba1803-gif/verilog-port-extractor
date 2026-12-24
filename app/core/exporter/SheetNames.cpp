@@ -1,4 +1,6 @@
 #include "SheetNames.h"
+#include <set>
+#include <string>
 #include <cctype>
 #include <filesystem>
 #include "../file_guard/PathUtil.h"

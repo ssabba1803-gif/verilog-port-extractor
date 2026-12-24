@@ -1,4 +1,5 @@
 #include "ExcelSheets.h"
+#include <cstdint>
 
 #ifdef VPE_HAS_XLSXWRITER
 namespace vpe {

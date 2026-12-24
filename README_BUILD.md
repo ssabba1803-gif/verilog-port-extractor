@@ -7,6 +7,8 @@ C++20 / CMake / Qt 6 Quick(QML) 프로젝트. Windows(MSVC 2022)와 Linux(GCC/Cl
 ```
 verilog-port-extractor/
   CMakeLists.txt / CMakePresets.json / README_BUILD.md
+  README.md / SECURITY.md / LICENSE
+  docs/Verilog-Port-Extractor-Concept.pdf
   deps/VERSIONS.md
   scripts/verify_code_rules.py
   app/
@@ -77,9 +79,12 @@ build\msvc-release\app\cli\Release\port_extract.exe
 ```
 
 - 디버그 빌드: `cmake --preset msvc-debug`, `cmake --build --preset msvc-debug`
-- 회사 PC 빌드에서는 `VPE_COMPANY_PC` 매크로를 켠다
-  (예: `cmake --preset msvc-release -DCMAKE_CXX_FLAGS="/DVPE_COMPANY_PC"`).
-  켜면 원격(allowRemote) 프로필은 로드되지 않고, GUI·CLI 모두 원격 LLM 호출을 거부한다.
+- `VPE_COMPANY_PC`는 루트 `CMakeLists.txt`에서 기본 `ON`이다(회사 PC 기준).
+  - 회사 PC: `cmake --preset msvc-company-release`, `cmake --build --preset msvc-company-release`
+    (`VPE_COMPANY_PC=ON` — 원격 프로필 로드·저장과 GUI·CLI 원격 LLM 호출을 모두 차단)
+  - 집 개인 PC: `cmake --preset msvc-home-release`, `cmake --build --preset msvc-home-release`
+    (`VPE_COMPANY_PC=OFF` — 원격 프로필을 사용자가 확인 후 허용)
+  - 수동 지정: `-DVPE_COMPANY_PC=ON` 또는 `-DVPE_COMPANY_PC=OFF`
   `third_party/`와 `build/`는 `.gitignore`에 들어 있다.
 
 ## 5. windeployqt 배포 (오프라인 PC)
@@ -113,7 +118,11 @@ ctest --preset linux-gcc-release --output-on-failure
   - 자격 증명: Windows Credential Manager 대신 세션 메모리에만 보관한다
     (`CredentialStorePosix.cpp`). 설정 파일에 API 키를 쓰지 않는 원칙은 같다.
   - 파일 열림 감지: POSIX `flock` 사용(`FileLockChecker.cpp`).
-- Qt `Quick` 모듈이 없는 환경에서는 `-DVPE_BUILD_GUI=OFF`로 코어·CLI·테스트만 빌드할 수 있다.
+- Qt `Quick` 모듈이 없는 환경에서는 `-DVPE_BUILD_GUI=OFF`로 GUI 없이 CLI·테스트만 빌드할 수 있다.
+  이때도 LLM 전송 계층(`vpe_net`)과 CLI(`port_extract`)가 `Qt6::Core`, `Qt6::Network`를
+  링크하므로 Qt 6.5 이상 Core/Network는 여전히 필요하다. Qt에 의존하지 않는 것은 `vpe_core`
+  (파서·검증·Excel·파일 보호·LLM 코어)뿐이며, 최상위 `CMakeLists.txt`가 항상 Qt Core/Network를
+  `find_package`하므로 Qt 없이 빌드하려면 `vpe_core`를 따로 구성해야 한다.
 - `scripts/verify_code_rules.py`는 의존성 없이 실행된다.
 
 ## 7. 정적 검증

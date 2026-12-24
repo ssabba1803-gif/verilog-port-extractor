@@ -1,4 +1,5 @@
 #include "InputPreparer.h"
+#include <string>
 #include <filesystem>
 #include "IncludeDirConverter.h"
 

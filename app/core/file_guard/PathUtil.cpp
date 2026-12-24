@@ -1,4 +1,5 @@
 #include "PathUtil.h"
+#include <filesystem>
 
 namespace vpe {
 std::filesystem::path pathFromUtf8(const std::string& utf8) {

@@ -1,5 +1,6 @@
 #pragma once
 #include <string>
+#include "../llm/UrlHost.h"
 
 namespace vpe {
 struct LlmProfile {
@@ -10,9 +11,7 @@ struct LlmProfile {
   bool allowRemote = false;
   int timeoutSec = 300;
 
-  bool isRemote() const {
-    return baseUrl.rfind("http://127.0.0.1", 0) != 0 &&
-           baseUrl.rfind("http://localhost", 0) != 0;
-  }
+  // host가 정확히 localhost, 127.0.0.1, ::1일 때만 로컬이다.
+  bool isRemote() const { return !isLocalHostUrl(baseUrl); }
 };
 }  // namespace vpe

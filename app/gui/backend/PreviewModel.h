@@ -1,5 +1,7 @@
 #pragma once
 #include <QAbstractTableModel>
+#include <QByteArray>
+#include <QHash>
 #include <QString>
 #include <vector>
 #include "../../core/types/PortInfo.h"

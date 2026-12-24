@@ -4,6 +4,7 @@
 #include <QNetworkRequest>
 #include <QTimer>
 #include <QUrl>
+#include "../../core/llm/UrlHost.h"
 
 namespace {
 void applyHeadersSend(QNetworkRequest& req,
@@ -16,9 +17,12 @@ void applyHeadersSend(QNetworkRequest& req,
   }
 }
 
-QString formatHttpError(int status, const QString& errorString) {
-  if (status <= 0) { return errorString; }
-  return QString("HTTP %1: %2").arg(status).arg(errorString);
+// 오류 본문은 사용자 화면에 노출하지 않고 상태 코드만 요약한다.
+QString formatHttpError(int status, const QString& netError) {
+  if (status <= 0) {
+    return netError.isEmpty() ? QString("HTTP 응답 없음") : netError;
+  }
+  return QString("HTTP 오류: %1").arg(status);
 }
 
 vpe::HttpResponse failureSend(const QString& msg) {
@@ -32,7 +36,8 @@ vpe::HttpResponse failureSend(const QString& msg) {
 vpe::HttpResponse QtLlmTransport::send(
     const QByteArray& verb, const QString& url, const QByteArray& body,
     const std::vector<std::string>& headers, int timeoutSec) {
-  cancelled_.store(false);
+  timeoutSec = vpe::clampTimeoutSec(timeoutSec);
+  if (cancelled_.load()) { return failureSend("사용자 취소"); }
   QNetworkAccessManager mgr;
   QNetworkRequest req(QUrl(url));
   applyHeadersSend(req, headers);
@@ -63,6 +68,7 @@ vpe::HttpResponse QtLlmTransport::send(
   res.httpStatus = reply->attribute(
       QNetworkRequest::HttpStatusCodeAttribute).toInt();
   res.body = reply->readAll().toStdString();
+  const bool statusOk = res.httpStatus >= 200 && res.httpStatus < 300;
   if (cancelled_.load()) {
     reply->deleteLater();
     return failureSend("사용자 취소");
@@ -71,7 +77,7 @@ vpe::HttpResponse QtLlmTransport::send(
     reply->deleteLater();
     return failureSend(QString("시간 초과 (%1초)").arg(timeoutSec));
   }
-  if (reply->error() != QNetworkReply::NoError) {
+  if (!statusOk || reply->error() != QNetworkReply::NoError) {
     QString msg = formatHttpError(res.httpStatus, reply->errorString());
     reply->deleteLater();
     return failureSend(msg);

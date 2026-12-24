@@ -6,6 +6,7 @@
 #include <QVariantMap>
 #include <vector>
 #include "../../core/pipeline/ExtractPipeline.h"
+#include "../../core/types/LlmProfile.h"
 #include "PreviewModel.h"
 #include "SettingsStore.h"
 

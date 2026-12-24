@@ -1,4 +1,6 @@
 #include "JsonParser.h"
+#include <optional>
+#include <string>
 #include "JsonParserClass.h"
 
 namespace vpe {

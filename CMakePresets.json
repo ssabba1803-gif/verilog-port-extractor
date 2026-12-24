@@ -23,6 +23,16 @@
       "condition": {"type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows"}
     },
     {
+      "name": "msvc-company-release",
+      "inherits": "msvc-release",
+      "cacheVariables": {"VPE_COMPANY_PC": "ON"}
+    },
+    {
+      "name": "msvc-home-release",
+      "inherits": "msvc-release",
+      "cacheVariables": {"VPE_COMPANY_PC": "OFF"}
+    },
+    {
       "name": "msvc-debug",
       "inherits": "msvc-release",
       "cacheVariables": {"CMAKE_BUILD_TYPE": "Debug"}
@@ -46,12 +56,16 @@
   ],
   "buildPresets": [
     {"name": "msvc-release", "configurePreset": "msvc-release", "configuration": "Release"},
+    {"name": "msvc-company-release", "configurePreset": "msvc-company-release", "configuration": "Release"},
+    {"name": "msvc-home-release", "configurePreset": "msvc-home-release", "configuration": "Release"},
     {"name": "msvc-debug", "configurePreset": "msvc-debug", "configuration": "Debug"},
     {"name": "linux-gcc-release", "configurePreset": "linux-gcc-release"},
     {"name": "linux-gcc-debug", "configurePreset": "linux-gcc-debug"}
   ],
   "testPresets": [
     {"name": "msvc-release", "configurePreset": "msvc-release", "configuration": "Release"},
+    {"name": "msvc-company-release", "configurePreset": "msvc-company-release", "configuration": "Release"},
+    {"name": "msvc-home-release", "configurePreset": "msvc-home-release", "configuration": "Release"},
     {"name": "linux-gcc-release", "configurePreset": "linux-gcc-release"}
   ]
 }

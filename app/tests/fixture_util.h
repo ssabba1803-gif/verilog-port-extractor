@@ -1,5 +1,6 @@
 #pragma once
 #include <string>
+#include <cstdio>
 #include <vector>
 #include "llm/JsonParser.h"
 #include "types/ModuleInfo.h"

@@ -1,4 +1,5 @@
 #include <QVariant>
+#include "../../core/llm/UrlHost.h"
 #include "AppController.h"
 #include "ConfigText.h"
 
@@ -25,7 +26,7 @@ void AppController::setOption(const QString& key, const QVariant& value) {
     if (!profiles_.empty()) { profiles_[profileIndex_].model =
         modelName_.toStdString(); }
   } else if (key == "timeoutSec") {
-    timeoutSec_ = value.toInt();
+    timeoutSec_ = vpe::clampTimeoutSec(value.toInt());
     settings_.setLlmTimeoutSec(timeoutSec_);
     if (profiles_.empty()) { pushUi(); return; }
     profiles_[profileIndex_].timeoutSec = timeoutSec_;

@@ -1,4 +1,6 @@
 #include "WidthDetail.h"
+#include <string>
+#include <vector>
 
 namespace vpe {
 namespace {

@@ -1,4 +1,5 @@
 #include "ExprTokenizer.h"
+#include <string>
 #include <cctype>
 
 namespace vpe {

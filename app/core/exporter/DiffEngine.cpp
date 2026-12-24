@@ -1,4 +1,7 @@
 #include "DiffEngine.h"
+#include <map>
+#include <string>
+#include <vector>
 #include "PortsTable.h"
 #include "../parser/RangeParser.h"
 

@@ -1,76 +1,44 @@
 #include "LlmService.h"
-#include <QStringList>
-#include "../../core/llm/LlmChecker.h"
-
-vpe::LlmCheckResult llmResultFromMap(const QVariantMap& m) {
-  vpe::LlmCheckResult r;
-  r.moduleName = m.value("module").toString().toStdString();
-  r.status = static_cast<vpe::LlmStatus>(m.value("status").toInt());
-  r.model = m.value("model").toString().toStdString();
-  r.summary = m.value("summary").toString().toStdString();
-  r.detail = m.value("detail").toString().toStdString();
-  for (const QString& e : m.value("errors").toStringList()) {
-    r.errors.push_back(e.toStdString());
-  }
-  for (const QString& w : m.value("warnings").toStringList()) {
-    r.warnings.push_back(w.toStdString());
-  }
-  return r;
-}
-
-QVariantMap llmResultToMap(const vpe::LlmCheckResult& r) {
-  QVariantMap m;
-  QStringList errs;
-  QStringList warns;
-  for (const std::string& e : r.errors) { errs << QString::fromStdString(e); }
-  for (const std::string& w : r.warnings) {
-    warns << QString::fromStdString(w);
-  }
-  m["module"] = QString::fromStdString(r.moduleName);
-  m["status"] = static_cast<int>(r.status);
-  m["model"] = QString::fromStdString(r.model);
-  m["summary"] = QString::fromStdString(r.summary);
-  m["detail"] = QString::fromStdString(r.detail);
-  m["errors"] = errs;
-  m["warnings"] = warns;
-  return m;
-}
+#include "../../core/llm/UrlHost.h"
 
 LlmService::LlmService(QObject* parent) : QObject(parent) {}
 
 LlmService::~LlmService() {
-  if (thread_ != nullptr) { thread_->wait(); }
+  cancel();
+  QThread* t = thread_.data();
+  thread_ = nullptr;
+  if (t == nullptr) { return; }
+  if (t->isRunning()) { t->wait(); }
+  delete t;
 }
 
 void LlmService::cancel() {
+  cancelled_.store(true);
   if (transport_) { transport_->cancel(); }
+}
+
+bool LlmService::isCancelled() const { return cancelled_.load(); }
+
+void LlmService::onThreadFinished() {
+  QThread* t = thread_.data();
+  thread_ = nullptr;
+  if (t != nullptr) { t->deleteLater(); }
 }
 
 void LlmService::start(const vpe::LlmProfile& profile, const QString& apiKey,
                        const std::vector<vpe::ModuleInfo>& modules,
                        const std::vector<std::string>& warnings,
                        int timeoutSec, int chunkLimit) {
+  cancelled_.store(false);
   transport_ = std::make_shared<QtLlmTransport>();
-  std::string key = apiKey.toStdString();
   vpe::LlmProfile prof = profile;
-  prof.timeoutSec = timeoutSec;
-  thread_ = QThread::create([this, prof, key, modules, warnings,
-                             chunkLimit] {
-    QVariantList all;
-    for (size_t i = 0; i < modules.size(); ++i) {
-      vpe::LlmPromptInput input;
-      input.moduleName = modules[i].name;
-      input.ports = modules[i].ports;
-      input.warnings = warnings;
-      vpe::LlmCheckResult r = vpe::runLlmCheck(
-          *transport_, prof, key, input,
-          static_cast<size_t>(chunkLimit));
-      QVariantMap m = llmResultToMap(r);
-      all.append(m);
-      emit moduleFinished(static_cast<int>(i), m);
-    }
-    emit allFinished(all);
+  prof.timeoutSec = vpe::clampTimeoutSec(timeoutSec);
+  std::string key = apiKey.toStdString();
+  QThread* t = QThread::create([this, prof, key, modules, warnings,
+                                chunkLimit] {
+    runModules(prof, key, modules, warnings, chunkLimit);
   });
-  connect(thread_, &QThread::finished, thread_, &QObject::deleteLater);
-  thread_->start();
+  thread_ = t;
+  connect(t, &QThread::finished, this, &LlmService::onThreadFinished);
+  t->start();
 }

@@ -3,6 +3,10 @@
 
 #ifdef _WIN32
 #include <windows.h>
+#else
+#include <fcntl.h>
+#include <sys/file.h>
+#include <unistd.h>
 #endif
 
 namespace vpe {
@@ -25,9 +29,6 @@ bool isFileLocked(const std::string& path) {
   return false;
 }
 #else
-#include <fcntl.h>
-#include <sys/file.h>
-#include <unistd.h>
 namespace {
 // -2: 파일 없음, -1: 열 수 없음, >=0: 연 fd
 int tryOpen(const std::string& path) {

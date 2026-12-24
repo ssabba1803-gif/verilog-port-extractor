@@ -1,5 +1,6 @@
 #include "AppController.h"
 #include <QFileInfo>
+#include "../../core/llm/UrlHost.h"
 #include "ConfigText.h"
 
 AppController::AppController(QObject* parent) : QObject(parent) {
@@ -8,7 +9,7 @@ AppController::AppController(QObject* parent) : QObject(parent) {
   includeDirs_ = settings_.lastIncludeDirs().join("\n");
   definesText_ = settings_.definesText();
   paramsText_ = settings_.paramsText();
-  timeoutSec_ = settings_.llmTimeoutSec();
+  timeoutSec_ = vpe::clampTimeoutSec(settings_.llmTimeoutSec());
   loadProfilesFromDisk();
   statusText_ = "Verilog/SystemVerilog 파일을 선택하거나 끌어다 놓으세요";
 }

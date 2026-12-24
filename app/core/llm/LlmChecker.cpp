@@ -1,10 +1,26 @@
 #include "LlmChecker.h"
 #include "../types/LlmCheckResult.h"
-#include "JsonParser.h"
 #include "LlmChunker.h"
 #include "LlmResponse.h"
+#include "UrlHost.h"
 
 namespace vpe {
+namespace {
+bool cancelRequested(const std::atomic<bool>* cancel) {
+  return cancel != nullptr && cancel->load();
+}
+
+LlmCheckResult stoppedResult(const std::string& moduleName,
+                             const std::string& model) {
+  LlmCheckResult r;
+  r.moduleName = moduleName;
+  r.model = model;
+  r.status = LlmStatus::Skipped;
+  r.detail = "사용자 취소로 중단";
+  return r;
+}
+}  // namespace
+
 std::vector<std::string> authHeaders(const LlmProfile& profile,
                                      const std::string& apiKey) {
   std::vector<std::string> h = {"Content-Type: application/json"};
@@ -14,32 +30,12 @@ std::vector<std::string> authHeaders(const LlmProfile& profile,
   return h;
 }
 
-HttpResponse testProfileConnection(LlmTransport& transport,
-                                   const LlmProfile& profile,
-                                   const std::string& apiKey) {
-  return transport.get(profile.baseUrl + "/models",
-                       authHeaders(profile, apiKey), profile.timeoutSec);
-}
-
-std::vector<std::string> parseModelList(const std::string& body) {
-  std::vector<std::string> out;
-  auto doc = parseJson(body);
-  if (!doc.has_value()) { return out; }
-  const JsonValue* data = doc->find("data");
-  if (data == nullptr) { return out; }
-  for (const JsonValue& item : data->items) {
-    const JsonValue* id = item.find("id");
-    if (id == nullptr) { continue; }
-    out.push_back(id->str());
-  }
-  return out;
-}
-
 LlmCheckResult runLlmCheck(LlmTransport& transport,
                            const LlmProfile& profile,
                            const std::string& apiKey,
                            const LlmPromptInput& input,
-                           size_t maxChars) {
+                           size_t maxChars,
+                           const std::atomic<bool>* cancel) {
   LlmCheckResult merged;
   merged.moduleName = input.moduleName;
   merged.model = profile.model;
@@ -47,13 +43,19 @@ LlmCheckResult runLlmCheck(LlmTransport& transport,
   auto chunks = splitPortChunks(input.ports, maxChars);
   if (chunks.empty()) { chunks.push_back({}); }
   for (size_t i = 0; i < chunks.size(); ++i) {
+    if (cancelRequested(cancel)) {
+      return stoppedResult(input.moduleName, profile.model);
+    }
     LlmPromptInput part = input;
     part.ports = chunks[i];
     part.partial = chunks.size() > 1;
     std::string req = buildChatRequestBody(profile, part);
     HttpResponse resp = transport.postJson(
         profile.baseUrl + "/chat/completions", req,
-        authHeaders(profile, apiKey), profile.timeoutSec);
+        authHeaders(profile, apiKey), clampTimeoutSec(profile.timeoutSec));
+    if (cancelRequested(cancel)) {
+      return stoppedResult(input.moduleName, profile.model);
+    }
     LlmCheckResult r = parseLlmResponse(resp, input.moduleName,
                                         profile.model);
     for (const auto& e : r.errors) { merged.errors.push_back(e); }

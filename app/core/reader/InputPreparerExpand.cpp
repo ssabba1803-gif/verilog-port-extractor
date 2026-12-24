@@ -1,5 +1,6 @@
 #include "InputPreparer.h"
 #include <filesystem>
+#include <string>
 #include "../file_guard/PathUtil.h"
 #include "../file_guard/TextFile.h"
 #include "FileListParser.h"
@@ -8,7 +9,9 @@ namespace vpe {
 namespace fs = std::filesystem;
 namespace {
 bool endsWithF(const std::string& path) {
-  return pathFromUtf8(path).extension() == ".f";
+  // Windows 대소문자 구분 없이 .f / .F 파일 목록을 모두 인식한다.
+  std::string ext = pathFromUtf8(path).extension().string();
+  return ext == ".f" || ext == ".F";
 }
 
 void addError(PreparedInputs& p, const std::string& file,

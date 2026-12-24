@@ -1,4 +1,7 @@
 #include "LlmPrompt.h"
+#include <map>
+#include <string>
+#include <vector>
 #include "JsonWriter.h"
 #include "PortsText.h"
 

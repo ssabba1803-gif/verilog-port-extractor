@@ -1,4 +1,7 @@
 #include "WidthCalculator.h"
+#include <map>
+#include <optional>
+#include <string>
 #include <cstdlib>
 #include <optional>
 #include "ExpressionEval.h"

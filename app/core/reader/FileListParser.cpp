@@ -1,35 +1,40 @@
 #include "FileListParser.h"
+#include <cctype>
 #include <filesystem>
+#include <map>
 
 namespace vpe {
 namespace fs = std::filesystem;
 namespace {
-std::string stripComment(const std::string& line) {
-  size_t p = line.find("//");
-  if (p == std::string::npos) { return line; }
-  return line.substr(0, p);
+bool isSpace(char ch) {
+  return ch == ' ' || ch == '\t' || ch == '\r' || ch == '\n';
 }
-
+std::string stripComment(const std::string& line) {
+  bool quoted = false;
+  for (size_t i = 0; i < line.size(); ++i) {
+    if (line[i] == '"') { quoted = !quoted; continue; }
+    bool slash = !quoted && line.compare(i, 2, "//") == 0;
+    if (slash) { return line.substr(0, i); }
+  }
+  return line;
+}
 void pushToken(std::vector<std::string>& out, std::string& cur) {
   if (cur.empty()) { return; }
   out.push_back(cur);
   cur.clear();
 }
-
 std::vector<std::string> splitTokens(const std::string& line) {
   std::vector<std::string> out;
   std::string cur;
   bool quoted = false;
   for (char ch : line) {
     if (ch == '"') { quoted = !quoted; continue; }
-    bool sep = !quoted && (ch == ' ' || ch == '\t');
-    if (sep) { pushToken(out, cur); continue; }
+    if (!quoted && isSpace(ch)) { pushToken(out, cur); continue; }
     cur.push_back(ch);
   }
   pushToken(out, cur);
   return out;
 }
-
 std::vector<std::string> splitPlus(const std::string& s) {
   std::vector<std::string> out;
   std::string cur;
@@ -40,17 +45,12 @@ std::vector<std::string> splitPlus(const std::string& s) {
   pushToken(out, cur);
   return out;
 }
-
 void addDefineItem(std::map<std::string, std::string>& defines,
                    const std::string& d) {
   size_t eq = d.find('=');
-  if (eq == std::string::npos) {
-    defines[d] = "1";
-    return;
-  }
+  if (eq == std::string::npos) { defines[d] = "1"; return; }
   defines[d.substr(0, eq)] = d.substr(eq + 1);
 }
-
 std::string resolve(const fs::path& base, const std::string& rel) {
   fs::path p(rel);
   if (p.is_absolute()) { return p.lexically_normal().string(); }
@@ -79,7 +79,7 @@ FileListResult parseFileList(const std::string& listPath,
         }
         continue;
       }
-      if (!tok.empty() && tok[0] == '+') { continue; }
+      if (tok[0] == '+') { continue; }
       res.files.push_back(resolve(base, tok));
     }
     if (nl == std::string::npos) { break; }

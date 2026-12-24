@@ -1,4 +1,5 @@
 #include "ReportBuilder.h"
+#include <string>
 #include "PortsTable.h"
 
 namespace vpe {
@@ -68,8 +69,8 @@ std::vector<ReportRow> buildReportRows(const ExtractResult& result,
         std::to_string(kv.second)});
   }
   for (const Diagnostic& d : result.diagnostics) {
-    std::string v = severityText(d.severity) + " [" + d.stage + "] " +
-        d.file + ":" + std::to_string(d.line) + ":" +
+    std::string v = std::string(severityText(d.severity)) + " [" +
+        d.stage + "] " + d.file + ":" + std::to_string(d.line) + ":" +
         std::to_string(d.column) + " " + d.message;
     if (!d.fixHint.empty()) { v += " / 해결: " + d.fixHint; }
     rows.push_back({"진단", v});

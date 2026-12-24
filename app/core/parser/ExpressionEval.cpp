@@ -1,4 +1,7 @@
 #include "ExpressionEval.h"
+#include <map>
+#include <optional>
+#include <string>
 #include "ExprEvaluator.h"
 #include "ExprTokenizer.h"
 
