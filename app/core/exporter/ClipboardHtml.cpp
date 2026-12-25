@@ -11,6 +11,7 @@ std::string escapeHtml(const std::string& s) {
     if (c == '<') { out += "&lt;"; continue; }
     if (c == '>') { out += "&gt;"; continue; }
     if (c == '"') { out += "&quot;"; continue; }
+    if (c == '\'') { out += "&#39;"; continue; }
     if (c == '\n' || c == '\r' || c == '\t') { out += " "; continue; }
     out.push_back(c);
   }

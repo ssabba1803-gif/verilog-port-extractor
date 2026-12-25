@@ -15,4 +15,10 @@ struct KwTok {
 // 식별자로 쓰인 것인지(포트·변수 이름, 식의 피연산자 등)를 판정한다.
 bool isSvKeywordWord(const std::string& w);
 bool isIdentifierUse(const std::vector<KwTok>& toks, size_t k);
+
+namespace kwdetail {
+bool namePosition(const std::vector<KwTok>& toks, size_t k);
+bool operandPosition(const std::vector<KwTok>& toks, size_t k);
+bool ambiguousIdentifier(const std::vector<KwTok>& toks, size_t k);
+}  // namespace kwdetail
 }  // namespace vpe

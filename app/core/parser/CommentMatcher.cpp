@@ -3,6 +3,14 @@
 #include "RangeParser.h"
 
 namespace vpe {
+namespace {
+// 같은 줄의 /* ... */ 를 건너뛴다. 닫히지 않으면 줄 끝을 돌려준다.
+size_t skipBlock(const std::string& line, size_t i) {
+  const size_t end = line.find("*/", i + 2);
+  if (end == std::string::npos) { return line.size(); }
+  return end + 2;
+}
+}  // namespace
 size_t findLineCommentColumn(const std::string& line) {
   bool inString = false;
   size_t i = 0;
@@ -11,6 +19,9 @@ size_t findLineCommentColumn(const std::string& line) {
     if (inString && c == '\\') { i += 2; continue; }
     if (inString && c == '"') { inString = false; ++i; continue; }
     if (!inString && c == '"') { inString = true; ++i; continue; }
+    const bool blockOpen = !inString && c == '/' && i + 1 < line.size() &&
+                           line[i + 1] == '*';
+    if (blockOpen) { i = skipBlock(line, i); continue; }
     bool slash = !inString && c == '/' && i + 1 < line.size() &&
                  line[i + 1] == '/';
     if (slash) { return i; }

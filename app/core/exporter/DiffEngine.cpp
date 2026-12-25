@@ -22,12 +22,12 @@ PreviousIndex indexPrevious(const std::vector<PreviousPort>& rows) {
 const PreviousPort* findPrev(const PreviousIndex& index,
                              const ModuleInfo& m, const PortInfo& p) {
   auto exact = index.exact.find(portKey(m.name, p.name));
+  if (exact != index.exact.end()) { return &index.rows[exact->second]; }
   auto wildcard = index.wildcard.find(p.name);
-  size_t selected = index.rows.size();
-  if (exact != index.exact.end()) { selected = exact->second; }
-  if (wildcard != index.wildcard.end() && wildcard->second < selected)
-    selected = wildcard->second;
-  return selected == index.rows.size() ? nullptr : &index.rows[selected];
+  if (wildcard != index.wildcard.end()) {
+    return &index.rows[wildcard->second];
+  }
+  return nullptr;
 }
 void diffOne(const ModuleInfo& m, const PortInfo& p,
              const PreviousPort* q, DiffOutput& out) {

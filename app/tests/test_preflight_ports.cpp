@@ -34,3 +34,19 @@ TEST(VerilogPreflight, PortNamesAreCaseSensitive) {
       "module top (input a);\n  initial begin\n"
       "    do begin end while (a);\n  end\nendmodule\n").empty());
 }
+
+TEST(VerilogPreflight, SvKeywordWithPackedRangeIsRejected) {
+  const auto logicRange = checkVerilogSource(
+      "module top (input logic [7:0] a);\nendmodule\n");
+  EXPECT_FALSE(logicRange.empty());
+  EXPECT_NE(logicRange[0].message.find("logic"), std::string::npos);
+  EXPECT_FALSE(checkVerilogSource(
+      "module top (output bit [3:0] y);\nendmodule\n").empty());
+  EXPECT_FALSE(checkVerilogSource(
+      "module top (input a);\n  logic [7:0] q;\nendmodule\n").empty());
+  // 이름 자리( , ; )= )의 단어는 Verilog-2005 식별자로 허용한다.
+  EXPECT_TRUE(checkVerilogSource(
+      "module top (input logic, output wire [7:0] q);\nendmodule\n").empty());
+  EXPECT_TRUE(checkVerilogSource(
+      "module top (input a);\n  wire bit = a;\nendmodule\n").empty());
+}

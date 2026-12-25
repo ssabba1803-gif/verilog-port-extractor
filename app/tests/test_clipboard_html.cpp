@@ -32,7 +32,7 @@ TEST(ClipboardHtml, TableHasHeaderStylesAndEscaping) {
   EXPECT_NE(html.find(">clk<"), std::string::npos);
   EXPECT_EQ(html.find("Description"), std::string::npos);
   EXPECT_NE(html.find("y&lt;z&gt;&amp;&quot;q&quot;"), std::string::npos);
-  EXPECT_NE(html.find("'=cmd"), std::string::npos);
+  EXPECT_NE(html.find("&#39;=cmd"), std::string::npos);
   EXPECT_NE(html.find("text-align:right"), std::string::npos);
   std::string partial = encodeHtmlTable(m, {1}, false);
   EXPECT_EQ(partial.find("Direction"), std::string::npos);

@@ -5,6 +5,7 @@
 #include <filesystem>
 #include <random>
 #include <string>
+#include "PathUtil.h"
 #ifdef _WIN32
 #include <process.h>
 #else
@@ -77,11 +78,12 @@ std::string nowDisplay() { return formatDisplay(localNow()); }
 std::string makeUniqueTempDir(const std::string& base) {
   namespace fs = std::filesystem;
   std::error_code ec;
-  fs::create_directories(fs::path(base), ec);
+  // base는 UTF-8 경로다(Windows 한글 사용자 이름 포함).
+  fs::create_directories(pathFromUtf8(base), ec);
   for (int attempt = 0; attempt < 64; ++attempt) {
     std::string dir = base + "/" + uniqueToken(attempt);
     std::error_code made;
-    if (fs::create_directory(fs::path(dir), made)) { return dir; }
+    if (fs::create_directory(pathFromUtf8(dir), made)) { return dir; }
   }
   return "";
 }

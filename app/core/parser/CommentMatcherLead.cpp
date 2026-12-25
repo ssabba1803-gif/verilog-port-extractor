@@ -41,8 +41,13 @@ std::string blockAbove(const std::string& text, int lastLine) {
       break;
     }
     if (endsWith(t, "*/")) {
-      parts.push_back(normalizeComment(t.substr(0, t.size() - 2)));
-      --n;
+      // 코드에 붙은 /* note */ 는 note만 취하고 그 줄에서 멈춘다.
+      const size_t open = t.rfind("/*");
+      const bool sameLine =
+          open != std::string::npos && open + 2 <= t.size() - 2;
+      const size_t from = sameLine ? open + 2 : 0;
+      parts.push_back(normalizeComment(t.substr(from, t.size() - 2 - from)));
+      n = sameLine ? 0 : n - 1;
       continue;
     }
     parts.push_back(normalizeComment(t));

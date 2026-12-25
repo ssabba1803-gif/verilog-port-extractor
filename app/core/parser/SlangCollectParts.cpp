@@ -3,6 +3,7 @@
 #include <string_view>
 #ifdef VPE_HAS_SLANG
 #include <cstdint>
+#include <optional>
 #include <slang/ast/symbols/CompilationUnitSymbols.h>
 #include <slang/ast/symbols/ParameterSymbols.h>
 #include <slang/diagnostics/DiagnosticEngine.h>
@@ -76,8 +77,10 @@ void collectOne(const ast::InstanceSymbol& inst, const SourceManager& sm,
     if (member.kind != ast::SymbolKind::Parameter) { continue; }
     const auto& p = member.as<ast::ParameterSymbol>();
     const ConstantValue& v = p.getValue();
-    m.parameters[std::string(p.name)] =
-        v.isInteger() ? v.integer().as<int64_t>().value_or(0) : 0;
+    // 정수로 확정된 값만 기록한다. 문자열·64비트 초과 값을 0으로 바꾸지 않는다.
+    auto n = v.isInteger() ? v.integer().as<int64_t>()
+                           : std::optional<int64_t>{};
+    if (n.has_value()) { m.parameters[std::string(p.name)] = *n; }
   }
 }
 }  // namespace slangdetail

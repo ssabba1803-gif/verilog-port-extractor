@@ -11,13 +11,14 @@ namespace {
 WidthState mergedState(bool hasColon, const ExprResult& m,
                        const ExprResult& l, std::string& why) {
   const WidthState mst = toWidthState(m.state);
-  why = m.state == ExprState::Ok ? "" : m.reason;
-  if (!hasColon) { return mst; }
-  const WidthState lst = toWidthState(l.state);
+  const WidthState lst = hasColon ? toWidthState(l.state) : mst;
   const WidthState merged = worseState(mst, lst);
+  // m이 정상이고 l이 미정/미지원이면 l의 이유를 남긴다([7:UNKNOWN] 등).
+  why = m.state == ExprState::Ok ? "" : m.reason;
   const bool lBad = lst == WidthState::Invalid ||
                     lst == WidthState::Unsupported;
-  if (lBad && merged != mst) { why = l.reason; }
+  const bool takeL = why.empty() || (lBad && merged != mst);
+  if (hasColon && takeL) { why = l.reason; }
   return merged;
 }
 

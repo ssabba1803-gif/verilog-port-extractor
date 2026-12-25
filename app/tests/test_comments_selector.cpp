@@ -26,6 +26,22 @@ TEST(CommentMatcher, TrailingLeadingAndBlock) {
   EXPECT_EQ(commentForLine(text, 6), "block note");
   EXPECT_EQ(findLineCommentColumn("\"a // b\""), std::string::npos);
   EXPECT_EQ(findLineCommentColumn("a // b"), 2u);
+  EXPECT_EQ(findLineCommentColumn("a /* x // y */"), std::string::npos);
+  EXPECT_EQ(findLineCommentColumn("a /* x */ // y"), 10u);
+}
+
+TEST(CommentMatcher, BlockAfterCodeAndInlineBlock) {
+  std::string text = "wire x;\n"
+                     "foo(); /* note for a */\n"
+                     "input a;\n"
+                     "input b; /* inline */ // tail\n"
+                     "/* first\n"
+                     "   second */\n"
+                     "input c;\n";
+  EXPECT_EQ(commentForLine(text, 3), "note for a");
+  EXPECT_EQ(commentForLine(text, 4), "tail");
+  EXPECT_EQ(commentForLine(text, 7), "first second");
+  EXPECT_EQ(trailingComment("input d; /* x // y */\n", 1), "");
 }
 
 TEST(ModuleSelector, UniqueTopAndExplicitChoiceOnly) {

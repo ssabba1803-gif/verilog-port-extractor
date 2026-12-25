@@ -13,6 +13,15 @@ bool tailOk(const std::string& s, size_t i, int extra) {
   return true;
 }
 
+// 과장 인코딩·서로게이트·U+10FFFF 초과 리터럴을 해석하지 않는다.
+bool secondByteOk(unsigned char lead, unsigned char second) {
+  if (lead == 0xE0) { return second >= 0xA0 && second <= 0xBF; }
+  if (lead == 0xED) { return second >= 0x80 && second <= 0x9F; }
+  if (lead == 0xF0) { return second >= 0x90 && second <= 0xBF; }
+  if (lead == 0xF4) { return second >= 0x80 && second <= 0x8F; }
+  return true;
+}
+
 bool isCp949Trail(unsigned char c) {
   if (c >= 0x41 && c <= 0x5A) { return true; }
   if (c >= 0x61 && c <= 0x7A) { return true; }
@@ -35,6 +44,8 @@ bool isValidUtf8(const std::string& s) {
     int extra = utf8ExtraBytes(c);
     if (extra == 0) { return false; }
     if (!tailOk(s, i, extra)) { return false; }
+    unsigned char second = static_cast<unsigned char>(s[i + 1]);
+    if (!secondByteOk(c, second)) { return false; }
     i += static_cast<size_t>(extra) + 1;
   }
   return true;

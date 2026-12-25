@@ -65,3 +65,24 @@ TEST(DiffEngine, DirectionAndWidthChange) {
   EXPECT_EQ(out.changes[1].before, "8");
   EXPECT_EQ(out.changes[1].after, "4");
 }
+
+TEST(DiffEngine, ExactModuleRowWinsOverWildcardRow) {
+  std::vector<PreviousPort> prev = {
+      {"", "Ports", "inout", "2", "bus", "", ""},
+      {"top", "Ports", "input", "8", "bus", "", ""}};
+  ModuleInfo m;
+  m.name = "top";
+  m.ports = {mkPort("bus", "output", 4, "")};
+  DiffOutput out = diffAgainstPrevious(prev, {m});
+  ASSERT_EQ(out.changes.size(), 2u);
+  EXPECT_EQ(out.changes[0].before, "input");
+  EXPECT_EQ(out.changes[1].before, "8");
+  // 모듈이 일치하는 행이 없을 때만 이름만 같은 행(wildcard)을 쓴다.
+  ModuleInfo other;
+  other.name = "other";
+  other.ports = {mkPort("bus", "output", 4, "")};
+  DiffOutput out2 = diffAgainstPrevious(prev, {other});
+  ASSERT_EQ(out2.changes.size(), 2u);
+  EXPECT_EQ(out2.changes[0].before, "inout");
+  EXPECT_EQ(out2.changes[1].before, "2");
+}

@@ -5,6 +5,7 @@
 #include "file_guard/FileHash.h"
 #include "file_guard/TextFile.h"
 #include "file_guard/TempPaths.h"
+#include "file_guard/TimeStamp.h"
 
 using namespace vpe;
 namespace fs = std::filesystem;
@@ -60,5 +61,13 @@ TEST(FileGuard, MoveReplaceAndTempBase) {
   EXPECT_EQ(text, "v1");
   EXPECT_FALSE(fileExists(a));
   EXPECT_FALSE(tempBaseDir().empty());
+  std::string base = (dir / "uniq").string();
+  std::string d1 = makeUniqueTempDir(base);
+  std::string d2 = makeUniqueTempDir(base);
+  EXPECT_FALSE(d1.empty());
+  EXPECT_FALSE(d2.empty());
+  EXPECT_NE(d1, d2);
+  EXPECT_TRUE(fs::is_directory(d1));
+  EXPECT_TRUE(fs::is_directory(d2));
   fs::remove_all(dir);
 }

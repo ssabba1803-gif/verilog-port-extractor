@@ -3,6 +3,7 @@ set(VPE_TEST_SOURCES
   "test_input_preparer.cpp"
   "test_expr_width.cpp"
   "test_width_columns.cpp"
+  "test_width_symbolic.cpp"
   "test_verilog_policy.cpp"
   "test_preflight_ports.cpp"
   "test_comments_selector.cpp"
