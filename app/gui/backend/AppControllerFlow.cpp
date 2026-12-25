@@ -32,6 +32,7 @@ void AppController::recompute() {
 void AppController::reset() {
   if (busy_) { return; }
   screen_ = "drop";
+  inputPath_.clear();
   result_ = vpe::ExtractResult{};
   preview_->setPorts({});
   errorText_.clear();

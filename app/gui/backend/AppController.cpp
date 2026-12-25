@@ -34,6 +34,7 @@ QVariantMap AppController::ui() const {
   m["candidates"] = candidates_;
   m["definesText"] = definesText_;
   m["paramsText"] = paramsText_;
+  m["hasInput"] = !inputPath_.isEmpty();
   return m;
 }
 

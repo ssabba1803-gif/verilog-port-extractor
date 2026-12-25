@@ -57,12 +57,16 @@ std::string lineAt(const std::string& text, int lineNumber) {
   if (lineNumber <= 0) { return ""; }
   static thread_local const std::string* indexed = nullptr;
   static thread_local size_t indexedSize = 0;
+  static thread_local std::string indexedCopy;
   static thread_local std::vector<size_t> starts;
-  bool changed = indexed != &text || indexedSize != text.size();
+  // 같은 주소의 다른 문자열도 구분하기 위해 내용까지 비교한다.
+  bool changed = indexed != &text || indexedSize != text.size() ||
+                 indexedCopy != text;
   if (changed) {
     starts = makeLineStarts(text);
     indexed = &text;
     indexedSize = text.size();
+    indexedCopy = text;
   }
   size_t number = static_cast<size_t>(lineNumber - 1);
   if (number >= starts.size()) { return ""; }

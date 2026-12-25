@@ -1,6 +1,7 @@
 #include "SlangCollectInternal.h"
 
 #ifdef VPE_HAS_SLANG
+#include <climits>
 #include <string>
 
 namespace vpe {
@@ -15,7 +16,9 @@ std::string baseName(const std::string& typeText) {
 }
 }  // namespace
 
-void fillPort(const ast::PortSymbol& p, const SourceManager& sm, RawPort& out) {
+void fillPort(const slang::ast::PortSymbol& p,
+              const slang::SourceManager& sm, RawPort& out) {
+  using namespace slang;
   out.name = std::string(p.name);
   out.direction = dirText(p.direction);
   out.sourceLine = static_cast<int>(sm.getLineNumber(p.location));
@@ -26,7 +29,8 @@ void fillPort(const ast::PortSymbol& p, const SourceManager& sm, RawPort& out) {
   out.declaration = out.typeText + " " + out.name;
   // slang v9.0 Type::getBitWidth()는 optional이 아닌 bitwidth_t 값을 돌려준다.
   const auto width = t.getBitWidth();
-  out.slangWidth = width > 0 ? static_cast<int>(width) : -1;
+  const bool fits = width > 0 && width <= static_cast<bitwidth_t>(INT_MAX);
+  out.slangWidth = fits ? static_cast<int>(width) : -1;
   fillSourceRanges(p, sm, out);
 }
 }  // namespace slangdetail

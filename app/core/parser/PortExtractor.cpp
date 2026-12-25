@@ -21,7 +21,6 @@ void applyWidth(PortInfo& p, const WidthResult& w, const RawPort& rp) {
     p.direction = "interface";
     p.dataType = rp.interfaceName;
   }
-  if (!rp.evalNote.empty()) { p.warning += " (" + rp.evalNote + ")"; }
   if (w.state == WidthState::Invalid) {
     p.parseStatus = "error";
     return;

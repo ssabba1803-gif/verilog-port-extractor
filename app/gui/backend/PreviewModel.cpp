@@ -59,8 +59,6 @@ int PreviewModel::sourceRow(int visibleRow) const {
   return visible_[visibleRow];
 }
 
-int PreviewModel::portCount() const { return static_cast<int>(ports_.size()); }
-
 void PreviewModel::rebuildVisible() {
   visible_.clear();
   std::string needle = search_.toStdString();

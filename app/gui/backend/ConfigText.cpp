@@ -39,9 +39,4 @@ std::map<std::string, long long> parseParamItems(const QString& text) {
   return out;
 }
 
-std::vector<std::string> toStringVector(const QStringList& list) {
-  std::vector<std::string> out;
-  for (const QString& s : list) { out.push_back(s.toStdString()); }
-  return out;
-}
 }  // namespace vpe

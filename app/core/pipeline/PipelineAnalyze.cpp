@@ -42,7 +42,6 @@ ExtractResult analyzeInputs(const ExtractConfig& cfg, Frontend& frontend,
   FrontendOptions fo;
   fo.utf8Files = prep.utf8Files;
   fo.defines = prep.defines;
-  if (!cfg.topModules.empty()) { fo.topModule = cfg.topModules[0]; }
   FrontendResult fr = frontend.run(fo);
   res.parserVersion = fr.parserVersion;
   for (const RawDiagnostic& rd : fr.diagnostics) {

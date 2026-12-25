@@ -17,7 +17,6 @@ struct RawDiagnostic {
 struct FrontendOptions {
   std::vector<std::string> utf8Files;
   std::map<std::string, std::string> defines;
-  std::string topModule;
 };
 
 struct FrontendResult {

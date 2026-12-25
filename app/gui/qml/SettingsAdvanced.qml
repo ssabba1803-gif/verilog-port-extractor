@@ -27,6 +27,7 @@ ColumnLayout {
   PillButton {
     text: "입력값으로 다시 계산"
     primary: true
+    enabled: adv.ui.hasInput === true
     onClicked: app.recompute()
   }
 }

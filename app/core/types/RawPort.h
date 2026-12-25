@@ -15,6 +15,5 @@ struct RawPort {
   int sourceLine = 0;
   int sourceColumn = 0;
   int slangWidth = -1;
-  std::string evalNote;
 };
 }  // namespace vpe

@@ -43,7 +43,8 @@ struct InstanceCollector
 };
 }  // namespace
 
-void collectFromCompilation(ast::Compilation& comp, FrontendResult& res) {
+void collectFromCompilation(slang::ast::Compilation& comp,
+                            FrontendResult& res) {
   using namespace slang;
   const SourceManager* smPtr = comp.getSourceManager();
   if (smPtr == nullptr) { return; }
