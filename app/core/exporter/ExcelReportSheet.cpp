@@ -26,9 +26,11 @@ lxw_error writeReportSheet(lxw_workbook* wb, const ExcelBook& book) {
       static_cast<uint32_t>(book.reportRows.size()), 1);
   if (err != LXW_NO_ERROR) { return err; }
   worksheet_freeze_panes(ws, 1, 0);
-  worksheet_set_column(ws, 0, 0, 28, nullptr);
-  worksheet_set_column(ws, 1, 1, 90, nullptr);
-  return LXW_NO_ERROR;
+  err = worksheet_set_column(ws, 0, 0, 28, nullptr);
+  if (err == LXW_NO_ERROR) {
+    err = worksheet_set_column(ws, 1, 1, 90, nullptr);
+  }
+  return err;
 }
 }  // namespace vpe
 #endif

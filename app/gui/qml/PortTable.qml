@@ -8,6 +8,15 @@ GlassPanel {
 
   strong: true
 
+  // 검색·모듈 전환으로 모델이 바뀌면 행 번호가 달라지므로 선택을 비운다.
+  Connections {
+    target: app.portsModel
+    function onModelReset() {
+      table.selectedRows = []
+      table.selectionChanged([])
+    }
+  }
+
   ColumnLayout {
     anchors.fill: parent
     anchors.margins: 14
@@ -56,5 +65,10 @@ GlassPanel {
     if (pos >= 0) { copy.splice(pos, 1) } else { copy.push(idx) }
     selectedRows = copy
     selectionChanged(copy)
+  }
+
+  function clearSelection() {
+    selectedRows = []
+    selectionChanged([])
   }
 }

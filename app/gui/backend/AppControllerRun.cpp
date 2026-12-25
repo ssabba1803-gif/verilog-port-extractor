@@ -30,6 +30,8 @@ void AppController::startPath(const QString& path) {
   excelPath_.clear();
   folderPath_.clear();
   canSave_ = false;
+  selectedRows_.clear();
+  copyNote_.clear();
   appendLog("분석 시작: " + local);
   startWorker(local, config_);
 }

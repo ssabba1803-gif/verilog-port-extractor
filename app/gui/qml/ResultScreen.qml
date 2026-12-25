@@ -5,6 +5,7 @@ ColumnLayout {
   id: screen
   property var ui: ({})
   property bool headerOn: true
+  property int selectedCount: 0
 
   spacing: 12
 
@@ -41,16 +42,34 @@ ColumnLayout {
   }
 
   PortTable {
+    id: table
     Layout.fillWidth: true
     Layout.fillHeight: true
-    onSelectionChanged: function (rows) { app.selectRows(rows) }
+    onSelectionChanged: function (rows) {
+      screen.selectedCount = rows.length
+      app.selectRows(rows)
+    }
   }
 
   ResultActions {
     Layout.fillWidth: true
     ui: screen.ui
     headerOn: screen.headerOn
+    selectedCount: screen.selectedCount
     onHeaderToggled: function (v) { screen.headerOn = v }
+    onCopyAll: {
+      table.clearSelection()
+      app.copyRows(screen.headerOn)
+    }
+    onCopySelected: app.copyRows(screen.headerOn)
+  }
+
+  Text {
+    visible: (screen.ui.copyNote || "").length > 0
+    Layout.fillWidth: true
+    text: screen.ui.copyNote || ""
+    color: Theme.accent
+    font.pixelSize: 12
   }
 
   Text {

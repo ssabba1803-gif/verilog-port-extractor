@@ -59,7 +59,7 @@ class AppController : public QObject {
   vpe::ExtractResult result_;
   vpe::ExtractConfig config_;
   QString screen_ = "drop", statusText_, errorText_, warningText_;
-  QString logText_, moduleLabel_;
+  QString logText_, moduleLabel_, copyNote_;
   QString excelPath_, folderPath_, inputPath_;
   QString definesText_, paramsText_;
   QStringList candidates_, moduleNames_, logLines_;

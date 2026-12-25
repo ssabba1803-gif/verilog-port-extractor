@@ -29,6 +29,7 @@ QVariantMap AppController::ui() const {
   m["moduleNames"] = moduleNames_;
   m["progressPercent"] = progressPercent_;
   m["logText"] = logText_;
+  m["copyNote"] = copyNote_;
   m["moduleChoiceOpen"] = moduleChoiceOpen_;
   m["candidates"] = candidates_;
   m["definesText"] = definesText_;

@@ -1,6 +1,7 @@
 #include "AppController.h"
 
 void AppController::searchPorts(const QString& text) {
+  selectedRows_.clear();
   preview_->setSearch(text);
 }
 

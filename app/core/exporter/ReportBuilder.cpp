@@ -50,7 +50,7 @@ std::vector<ReportRow> buildReportRows(const ExtractResult& result,
   rows.push_back({"사용한 define", joinList(result.definesUsed, ", ")});
   rows.push_back({"parser 버전", result.parserVersion});
   for (const auto& kv : result.recomputedValues) {
-    rows.push_back({"unknown 재계산 입력", kv.first + "=" +
+    rows.push_back({"파라미터 덮어쓰기", kv.first + "=" +
         std::to_string(kv.second)});
   }
   for (const Diagnostic& d : result.diagnostics) {

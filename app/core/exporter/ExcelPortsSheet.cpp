@@ -46,10 +46,14 @@ lxw_error writePortsSheet(lxw_workbook* wb, const std::string& name,
       static_cast<uint32_t>(rows.size()), 2);
   if (err != LXW_NO_ERROR) { return err; }
   worksheet_freeze_panes(ws, 1, 0);
-  worksheet_set_column(ws, 0, 0, 12, nullptr);
-  worksheet_set_column(ws, 1, 1, 12, nullptr);
-  worksheet_set_column(ws, 2, 2, 32, nullptr);
-  return LXW_NO_ERROR;
+  err = worksheet_set_column(ws, 0, 0, 12, nullptr);
+  if (err == LXW_NO_ERROR) {
+    err = worksheet_set_column(ws, 1, 1, 12, nullptr);
+  }
+  if (err == LXW_NO_ERROR) {
+    err = worksheet_set_column(ws, 2, 2, 32, nullptr);
+  }
+  return err;
 }
 }  // namespace vpe
 #endif

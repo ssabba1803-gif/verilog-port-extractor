@@ -5,21 +5,22 @@ RowLayout {
   id: actions
   property var ui: ({})
   property bool headerOn: true
+  property int selectedCount: 0
   signal headerToggled(bool value)
+  signal copyAll()
+  signal copySelected()
 
   spacing: 10
 
   PillButton {
     text: "전체 복사"
     highlight: true
-    onClicked: {
-      app.selectRows([])
-      app.copyRows(actions.headerOn)
-    }
+    onClicked: actions.copyAll()
   }
   PillButton {
     text: "선택 복사"
-    onClicked: app.copyRows(actions.headerOn)
+    enabled: actions.selectedCount > 0
+    onClicked: actions.copySelected()
   }
   ToggleSwitch {
     checked: actions.headerOn

@@ -38,10 +38,14 @@ lxw_error writeChangesSheet(lxw_workbook* wb, const ExcelBook& book) {
       static_cast<uint32_t>(book.changes.size()), 5);
   if (err != LXW_NO_ERROR) { return err; }
   worksheet_freeze_panes(ws, 1, 0);
-  worksheet_set_column(ws, 0, 0, 18, nullptr);
-  worksheet_set_column(ws, 2, 2, 20, nullptr);
-  worksheet_set_column(ws, 5, 5, 50, nullptr);
-  return LXW_NO_ERROR;
+  err = worksheet_set_column(ws, 0, 0, 18, nullptr);
+  if (err == LXW_NO_ERROR) {
+    err = worksheet_set_column(ws, 2, 2, 20, nullptr);
+  }
+  if (err == LXW_NO_ERROR) {
+    err = worksheet_set_column(ws, 5, 5, 50, nullptr);
+  }
+  return err;
 }
 }  // namespace vpe
 #endif

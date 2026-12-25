@@ -19,7 +19,7 @@ struct DetailIndex {
   std::unordered_map<std::string, std::vector<size_t>> byName;
 };
 
-std::string cellText(OpenXLSX::XLWorksheet& ws, uint32_t r, uint32_t c);
+std::string cellText(OpenXLSX::XLWorksheet& ws, uint32_t r, uint16_t c);
 void readDetails(OpenXLSX::XLDocument& doc,
                  std::vector<DetailRow>& out);
 DetailIndex indexDetails(const std::vector<DetailRow>& rows);

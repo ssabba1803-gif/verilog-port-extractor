@@ -47,12 +47,20 @@ lxw_error writeDetailsSheet(lxw_workbook* wb, const ExcelBook& book) {
       static_cast<uint32_t>(rows.size()), 12);
   if (err != LXW_NO_ERROR) { return err; }
   worksheet_freeze_panes(ws, 1, 0);
-  worksheet_set_column(ws, 0, 0, 18, nullptr);
-  worksheet_set_column(ws, 1, 1, 30, nullptr);
-  worksheet_set_column(ws, 5, 5, 20, nullptr);
-  worksheet_set_column(ws, 6, 6, 36, nullptr);
-  worksheet_set_column(ws, 12, 12, 50, nullptr);
-  return LXW_NO_ERROR;
+  err = worksheet_set_column(ws, 0, 0, 18, nullptr);
+  if (err == LXW_NO_ERROR) {
+    err = worksheet_set_column(ws, 1, 1, 30, nullptr);
+  }
+  if (err == LXW_NO_ERROR) {
+    err = worksheet_set_column(ws, 5, 5, 20, nullptr);
+  }
+  if (err == LXW_NO_ERROR) {
+    err = worksheet_set_column(ws, 6, 6, 36, nullptr);
+  }
+  if (err == LXW_NO_ERROR) {
+    err = worksheet_set_column(ws, 12, 12, 50, nullptr);
+  }
+  return err;
 }
 }  // namespace vpe
 #endif

@@ -40,6 +40,8 @@ void AppController::reset() {
   excelPath_.clear();
   folderPath_.clear();
   canSave_ = false;
+  selectedRows_.clear();
+  copyNote_.clear();
   resetSteps();
   statusText_ = "파일을 선택하거나 끌어다 놓으세요";
   pushUi();
@@ -52,6 +54,8 @@ void AppController::applyResult() {
     moduleNames_ << fromStd(m.name);
   }
   currentModule_ = 0;
+  selectedRows_.clear();
+  copyNote_.clear();
   if (!result_.modules.empty()) {
     preview_->setPorts(result_.modules[0].ports);
     moduleLabel_ = fromStd(result_.modules[0].name) + " · 포트 " +
@@ -74,6 +78,8 @@ void AppController::showModule(int index) {
     return;
   }
   currentModule_ = index;
+  selectedRows_.clear();
+  copyNote_.clear();
   const vpe::ModuleInfo& m = result_.modules[index];
   preview_->setPorts(m.ports);
   moduleLabel_ = fromStd(m.name) + " · 포트 " +

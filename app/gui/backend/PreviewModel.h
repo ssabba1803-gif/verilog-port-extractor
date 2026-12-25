@@ -19,6 +19,8 @@ class PreviewModel : public QAbstractTableModel {
   QVariant data(const QModelIndex& index, int role) const override;
   QHash<int, QByteArray> roleNames() const override;
   Q_INVOKABLE void setSearch(const QString& text);
+  // 보이는 행 번호를 원본 포트 목록의 행 번호로 바꾼다(검색 필터 반영).
+  Q_INVOKABLE int sourceRow(int visibleRow) const;
   void setPorts(std::vector<vpe::PortInfo> ports);
   int portCount() const;
 

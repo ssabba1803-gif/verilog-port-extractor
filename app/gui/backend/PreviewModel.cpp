@@ -13,7 +13,9 @@ int PreviewModel::columnCount(const QModelIndex& p) const {
 
 QVariant PreviewModel::data(const QModelIndex& index, int role) const {
   if (!index.isValid()) { return {}; }
-  const vpe::PortInfo& p = ports_[visible_[index.row()]];
+  const int row = index.row();
+  if (row < 0 || row >= static_cast<int>(visible_.size())) { return {}; }
+  const vpe::PortInfo& p = ports_[visible_[row]];
   const QString depth = QString::fromStdString(vpe::bitDepthText(p));
   if (role == DirectionRole) {
     return QString::fromStdString(p.direction);
@@ -46,9 +48,15 @@ void PreviewModel::setSearch(const QString& text) {
 void PreviewModel::setPorts(std::vector<vpe::PortInfo> ports) {
   beginResetModel();
   ports_ = std::move(ports);
-  search_.clear();
   rebuildVisible();
   endResetModel();
+}
+
+int PreviewModel::sourceRow(int visibleRow) const {
+  if (visibleRow < 0 || visibleRow >= static_cast<int>(visible_.size())) {
+    return -1;
+  }
+  return visible_[visibleRow];
 }
 
 int PreviewModel::portCount() const { return static_cast<int>(ports_.size()); }

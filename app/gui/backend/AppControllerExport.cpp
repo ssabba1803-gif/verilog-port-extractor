@@ -35,17 +35,23 @@ void AppController::selectRows(const QVariantList& rows) {
 void AppController::copyRows(bool includeHeader) {
   if (result_.modules.empty()) { return; }
   if (currentModule_ >= static_cast<int>(result_.modules.size())) { return; }
+  // QML 선택 행은 검색 필터가 적용된 보이는 행 번호다. 원래 행으로 바꾼다.
   std::vector<int> rows;
-  for (int i : selectedRows_) { rows.push_back(i); }
+  for (int i : selectedRows_) {
+    const int src = preview_->sourceRow(i);
+    if (src >= 0) { rows.push_back(src); }
+  }
   const vpe::ModuleInfo& m = result_.modules[currentModule_];
-  const bool all = rows.empty();
+  const bool all = selectedRows_.empty();
+  if (!all && rows.empty()) { return; }
   std::string tsv = vpe::encodePortsTsv(m, rows, includeHeader);
   std::string html = vpe::encodeHtmlTable(m, rows, includeHeader);
   ClipboardCopier::copyRichText(QString::fromStdString(tsv),
                                 QString::fromStdString(html));
-  appendLog(QString("%1 복사(표 서식 포함): %2행")
+  copyNote_ = QString("%1 복사됨(표 서식 포함): %2행")
       .arg(all ? "전체" : "선택")
-      .arg(all ? m.ports.size() : rows.size()));
+      .arg(all ? m.ports.size() : rows.size());
+  appendLog(copyNote_);
   pushUi();
 }
 

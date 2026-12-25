@@ -24,21 +24,21 @@ void printCliUsage() {
       "  종료 코드: 0 성공, 1 경고 있는 성공, 2 오류\n");
 }
 
-CliOptionsResult parseCli(int argc, char** argv) {
+CliOptionsResult parseCli(const std::vector<std::string>& args) {
   CliOptionsResult res;
-  for (int i = 1; i < argc; ++i) {
-    std::string a = argv[i];
+  for (size_t i = 1; i < args.size(); ++i) {
+    const std::string& a = args[i];
     if (a == "--help" || a == "-h") { res.help = true; continue; }
-    if (a == "--top" && i + 1 < argc) {
-      res.config.topModules.push_back(argv[++i]);
+    if (a == "--top" && i + 1 < args.size()) {
+      res.config.topModules.push_back(args[++i]);
       continue;
     }
     if (startsWith(a, "--top=")) {
       res.config.topModules.push_back(a.substr(6));
       continue;
     }
-    if (a == "-D" && i + 1 < argc) {
-      addDefine(res.config, argv[++i]);
+    if (a == "-D" && i + 1 < args.size()) {
+      addDefine(res.config, args[++i]);
       continue;
     }
     if (startsWith(a, "-D") && a.size() > 2) {

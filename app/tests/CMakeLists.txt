@@ -17,6 +17,8 @@ set(VPE_TEST_SOURCES
   "test_save.cpp"
   "test_save_new.cpp"
   "test_expected.cpp"
+  "test_cli_options.cpp"
+  "../cli/CliOptions.cpp"
   "fixture_util.h"
   "fake_frontend.h"
 )

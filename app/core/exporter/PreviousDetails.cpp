@@ -5,7 +5,7 @@
 #include <string>
 namespace vpe {
 namespace xlsdetail {
-std::string cellText(OpenXLSX::XLWorksheet& ws, uint32_t r, uint32_t c) {
+std::string cellText(OpenXLSX::XLWorksheet& ws, uint32_t r, uint16_t c) {
   auto cell = ws.cell(OpenXLSX::XLCellReference(r, c));
   auto type = cell.value().type();
   if (type == OpenXLSX::XLValueType::Empty) { return ""; }
