@@ -4,8 +4,8 @@
 #ifdef VPE_HAS_SLANG
 namespace vpe {
 namespace slangdetail {
-void fillSourceRanges(const ast::PortSymbol& p, const SourceManager& sm,
-                      RawPort& out) {
+void fillSourceRanges(const slang::ast::PortSymbol& p,
+                      const slang::SourceManager& sm, RawPort& out) {
   std::string file(sm.getFileName(p.location));
   int lineNo = static_cast<int>(sm.getLineNumber(p.location));
   if (file.empty() || lineNo <= 0) { return; }
