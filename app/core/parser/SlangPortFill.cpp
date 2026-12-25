@@ -26,7 +26,7 @@ void fillPort(const slang::ast::PortSymbol& p,
   const ast::Type& t = p.getType();
   out.typeText = t.toString();
   out.dataType = baseName(out.typeText);
-  out.declaration = out.typeText + " " + out.name;
+  out.declaration = out.direction + " " + out.typeText + " " + out.name;
   // slang v9.0 Type::getBitWidth()는 optional이 아닌 bitwidth_t 값을 돌려준다.
   const auto width = t.getBitWidth();
   const bool fits = width > 0 && width <= static_cast<bitwidth_t>(INT_MAX);

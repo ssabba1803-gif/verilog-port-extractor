@@ -10,7 +10,8 @@ bool isSvKeywordWord(const std::string& w) {
       "always_ff always_comb always_latch rand randc constraint void ref var "
       "const packed tagged virtual pure extern foreach inside unique priority "
       "final do return break continue assert assume cover covergroup "
-      "coverpoint randcase randsequence checker endchecker ";
+      "coverpoint randcase randsequence checker endchecker timeunit "
+      "timeprecision wait_order ";
   return words.find(" " + w + " ") != std::string::npos;
 }
 

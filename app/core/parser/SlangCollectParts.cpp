@@ -56,7 +56,7 @@ void fillInterfacePort(const ast::InterfacePortSymbol& p,
   out.sourceColumn = static_cast<int>(sm.getColumnNumber(p.location));
   out.typeText = iface;
   if (!p.modport.empty()) { out.typeText += "." + std::string(p.modport); }
-  out.declaration = out.typeText + " " + out.name;
+  out.declaration = out.direction + " " + out.typeText + " " + out.name;
 }
 
 void collectOne(const ast::InstanceSymbol& inst, const SourceManager& sm,
