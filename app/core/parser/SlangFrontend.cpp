@@ -3,6 +3,7 @@
 
 #ifdef VPE_HAS_SLANG
 #include <slang/driver/Driver.h>
+#include <slang/util/VersionInfo.h>
 #endif
 
 namespace vpe {
@@ -22,11 +23,10 @@ void applyOptions(const FrontendOptions& opts, slang::driver::Driver& d) {
 }
 
 std::string versionText() {
-#ifdef SLANG_VERSION_STRING
-  return std::string("slang ") + SLANG_VERSION_STRING;
-#else
-  return "slang";
-#endif
+  using slang::VersionInfo;
+  return "slang " + std::to_string(VersionInfo::getMajor()) + "." +
+         std::to_string(VersionInfo::getMinor()) + "." +
+         std::to_string(VersionInfo::getPatch());
 }
 }  // namespace
 
@@ -36,8 +36,10 @@ FrontendResult SlangFrontend::run(const FrontendOptions& opts) {
   res.parserVersion = versionText();
   slang::driver::Driver driver;
   driver.addStandardArgs();
-  // Verilog-2005 모드로 제한한다. SV 전용 키워드는 사전 검사에서 따로 막는다.
-  driver.languageVersion = slang::LanguageVersion::v1364_2005;
+  // slang v9.0 LanguageVersion에는 1364-2005가 없고 1800-2017/1800-2023만
+  // 있다. Verilog-2005 전용 제한은 VerilogPreflight가 담당하므로 파서는
+  // v1800_2017을 사용한다.
+  driver.languageVersion = slang::LanguageVersion::v1800_2017;
   applyOptions(opts, driver);
   if (!driver.parseAllSources()) {
     res.fatalError = "slang 소스 로드 실패";

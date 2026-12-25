@@ -24,8 +24,9 @@ void fillPort(const ast::PortSymbol& p, const SourceManager& sm, RawPort& out) {
   out.typeText = t.toString();
   out.dataType = baseName(out.typeText);
   out.declaration = out.typeText + " " + out.name;
-  auto width = t.getBitWidth();
-  out.slangWidth = width ? static_cast<int>(*width) : -1;
+  // slang v9.0 Type::getBitWidth()는 optional이 아닌 bitwidth_t 값을 돌려준다.
+  const auto width = t.getBitWidth();
+  out.slangWidth = width > 0 ? static_cast<int>(width) : -1;
   fillSourceRanges(p, sm, out);
 }
 }  // namespace slangdetail

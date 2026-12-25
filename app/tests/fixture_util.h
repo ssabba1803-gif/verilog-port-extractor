@@ -1,9 +1,11 @@
 #pragma once
+#include <gtest/gtest.h>
 #include <cstdio>
 #include <string>
 #include <vector>
 #include "exporter/PortsTable.h"
 #include "json/JsonParser.h"
+#include "types/ExtractResult.h"
 #include "types/ModuleInfo.h"
 
 namespace fixtureutil {

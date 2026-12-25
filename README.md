@@ -13,11 +13,18 @@ C++20 / CMake / Qt 6 Quick(QML) 기반이며 Windows(MSVC 2022)와 Linux(GCC)에
   `.sv`/`.svh`, include 폴더 검색은 받지 않고 명확한 오류로 실패한다.
   CP949/UTF-8(BOM) 인코딩은 UTF-8로 통일하고 CRLF/LF를 정규화한다.
   BOM 없는 UTF-8 파일은 임시 복사/임시 폴더 없이 원본 경로를 그대로 파싱한다.
-- **Verilog-2005 전용 정책**: slang 프론트엔드를 `1364-2005` 언어 모드로 제한한다.
+- **Verilog-2005 전용 정책**: slang v9.0 파서는 `v1800_2017` 언어 버전으로 동작한다
+  (slang v9.0의 `LanguageVersion`에는 1364-2005 값이 없고 Driver에 키워드 버전 지정 기능도
+  없다). Verilog-2005 전용 규칙은 추출 전 `VerilogPreflight` 사전 검사가 담당한다.
   `` `include `` 지시문은 무시하지 않고 실패 처리한다. `logic`, `bit`, `int`, `interface`,
-  `typedef`, `struct`, `enum`, `package`, `always_ff` 등 SystemVerilog 전용 키워드,
-  다차원 packed 범위(`[3:0][7:0]`), unpacked 배열 포트, `'0`/`'1` 리터럴, `::`/`+=`/`++`
-  같은 전용 연산자는 포트 추출 전에 오류로 거부한다(주석·문자열 안은 제외).
+  `typedef`, `struct`, `enum`, `package`, `always_ff` 등 SystemVerilog 전용 키워드는
+  대소문자를 구분해 판정하며, 포트·신호 이름으로 쓰인 `do`, `ref`, `sequence`, `property`처럼
+  Verilog-2005에서 허용된 식별자는 사전 검사에서 거부하지 않는다. 다만 slang v9.0은
+  1800-2017 키워드 셋으로 파싱하므로 이런 단어를 실제 식별자로 쓰면 slang 파싱 단계에서
+  오류가 될 수 있다. 포트 선언부(모듈 헤더 포트 목록·`input`/`output`/`inout` 선언)의
+  다차원 packed 범위(`[3:0][7:0]`)와 unpacked 배열 포트, `'0`/`'1` 리터럴, `::`/`+=`/`++`
+  같은 전용 연산자는 오류로 거부한다(주석·문자열 안은 제외). 모듈 본문의
+  `reg [7:0] m [0:1][0:1]`이나 `mem[a][7:0]` 같은 내부 배열·비트 선택은 허용한다.
 - **지원 Verilog 문법 범위**: Verilog-1995/2001/2005 모듈 선언(비 ANSI·ANSI 포트 목록),
   `input`/`output`/`inout` + `wire`/`reg`/`signed`/`unsigned`/`integer`/`real`,
   단일 범위 `[msb:lsb]`, `parameter`/`localparam`, `` `define ``/`` `ifdef ``/`` `else ``,
@@ -34,6 +41,11 @@ C++20 / CMake / Qt 6 Quick(QML) 기반이며 Windows(MSVC 2022)와 Linux(GCC)에
   (`Unresolved`), 문법 오류(`Invalid`), 미지원(`Unsupported`)을 구분하고 64비트 연산
   오버플로를 막는다. 범위식 평가가 실패하면 slang 계산 폭을 무조건 대입하지 않고
   확정된 유효 폭일 때만 인정하며, 아니면 원래 식을 보존한다.
+  - **계산 제한사항**: 범위식 계산기는 10진 정수 리터럴, 식별자(`parameter`/`-D` define 값),
+    `+ - * / %`, 단항 `+`/`-`, 괄호, `$clog2`만 계산한다. 삼항연산자(`?:`), 시프트
+    (`<<`, `>>`), 기수 상수(`8'd7`, `4'hF` 등), 비트·논리·비교 연산자(`&`, `|`, `^`, `~`,
+    `!`, `<`, `>`)나 함수 호출은 계산하지 못하므로 `Unsupported`로 처리하고, 해당 범위식
+    원문(예: `SEL?8'd7:8'd3`)을 Bit Depth 열에 그대로 보존한다.
 - **최상위 모듈 판별**: 다른 모듈에서 인스턴스화되지 않은 모듈을 최상위 후보로 본다.
   후보가 정확히 1개이면 추출한다. 후보가 2개 이상이면 임의로 고르지 않고 `--top` 명시
   또는 GUI 선택 라디오를 요구하며, 지정이 없으면 실패한다. 후보 0개(순환 인스턴스 등)나

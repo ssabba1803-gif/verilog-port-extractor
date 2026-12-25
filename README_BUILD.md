@@ -158,11 +158,15 @@ slang 공개 API(Driver, Compilation, RootSymbol::topInstances, InstanceSymbol,
 PortSymbol, Type, SourceManager)를 사용한다. slang 버전에 따라 아래를 확인·조정한다.
 
 - `Driver::sourceLoader.addFiles(...)`, `Driver::options.defines`
-- `Driver::languageVersion = slang::LanguageVersion::v1364_2005`
-- `Diagnostic::formattedMessage`(없으면 `DiagnosticEngine` 포맷터로 대체)
-- `InstanceBodySymbol::members()`, `ParameterSymbol::getValue().integer()`
-- `PortSymbol::isInterface()`, `Type::getBitWidth()`, `Type::getCanonicalType()`
-- 버전 문자열 매크로 `SLANG_VERSION_STRING`
+- `Driver::languageVersion = slang::LanguageVersion::v1800_2017`
+  (slang v9.0의 `LanguageVersion`에는 `v1800_2017`/`v1800_2023`만 있고 1364-2005 값이 없다.
+  Verilog-2005 전용 제한은 `VerilogPreflight` 사전 검사가 담당한다.)
+- `Diagnostic::code`(`DiagCode`, `toString()`/`getCode()`), 메시지는
+  `DiagnosticEngine::formatMessage(diag)`로 포맷( `Diagnostic::formattedMessage` 없음)
+- `InstanceBodySymbol::getPortList()`/`members()`, `ParameterSymbol::getValue()`
+  (`ConstantValue::isInteger()`, `SVInt::as<int64_t>()`)
+- `ArgumentDirection`, `Type::toString()`, `Type::getBitWidth()`(값 반환 `bitwidth_t`)
+- 버전 문자열은 `slang::VersionInfo::getMajor()/getMinor()/getPatch()`
 
 ## 9. 컴파일 확인이 필요한 기타 어댑터
 

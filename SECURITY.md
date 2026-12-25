@@ -16,9 +16,10 @@
 ## 입력·문법 안전장치
 
 - 파일 확장자는 `.v`만 허용하고 `.sv`/`.svh`/`.f` 등은 명확한 오류로 실패한다.
-- slang은 `1364-2005` Verilog 모드로 실행하며, `logic`/`interface`/`typedef`/`struct`/`enum`
-  등 SystemVerilog 전용 키워드와 다차원 packed 범위·unpacked 배열 포트·전용 연산자/리터럴은
-  사전 검사(`VerilogPreflight`)에서 오류로 거부한다(주석·문자열 내용은 제외).
+- slang v9.0 파서는 `v1800_2017` 언어 버전으로 실행되며, Verilog-2005 전용 규칙은
+  사전 검사(`VerilogPreflight`)가 담당한다. `logic`/`interface`/`typedef`/`struct`/`enum`
+  등 SystemVerilog 전용 키워드(대소문자 구분)와 포트 선언부의 다차원 packed 범위·unpacked
+  배열 포트·전용 연산자/리터럴은 사전 검사에서 오류로 거부한다(주석·문자열 내용은 제외).
 - 범위식은 괄호·대괄호 균형과 연산자·식별자를 파싱하며, 64비트 정수 오버플로와 비트 폭
   `INT_MAX` 초과를 검사해 잘못된 폭을 만들지 않는다. 해석하지 못한 식은 숫자로 추측하지 않고
   원래 식을 그대로 Bit Depth 열에 보존한다.

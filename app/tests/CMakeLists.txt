@@ -4,6 +4,7 @@ set(VPE_TEST_SOURCES
   "test_expr_width.cpp"
   "test_width_columns.cpp"
   "test_verilog_policy.cpp"
+  "test_preflight_ports.cpp"
   "test_comments_selector.cpp"
   "test_validator.cpp"
   "test_diff.cpp"

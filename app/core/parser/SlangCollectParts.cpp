@@ -1,8 +1,11 @@
 #include "SlangCollectInternal.h"
 #include <string>
-
+#include <string_view>
 #ifdef VPE_HAS_SLANG
+#include <cstdint>
 #include <slang/ast/symbols/CompilationUnitSymbols.h>
+#include <slang/ast/symbols/ParameterSymbols.h>
+#include <slang/diagnostics/DiagnosticEngine.h>
 
 namespace vpe {
 namespace slangdetail {
@@ -18,16 +21,23 @@ std::string dirText(ast::ArgumentDirection dir) {
   return "";
 }
 
+std::string diagCodeText(const Diagnostic& d) {
+  const std::string_view name = slang::toString(d.code);
+  if (!name.empty()) { return "slang:" + std::string(name); }
+  return "slang:" + std::to_string(d.code.getCode());
+}
+
 void collectDiags(ast::Compilation& comp, const SourceManager& sm,
                   FrontendResult& res) {
+  slang::DiagnosticEngine engine(sm);
   for (const Diagnostic& d : comp.getAllDiagnostics()) {
     RawDiagnostic rd;
-    rd.code = "slang:" + std::to_string(static_cast<int>(d.code));
+    rd.code = diagCodeText(d);
     rd.isWarning = !d.isError();
     rd.line = static_cast<int>(sm.getLineNumber(d.location));
     rd.column = static_cast<int>(sm.getColumnNumber(d.location));
     rd.file = std::string(sm.getFileName(d.location));
-    rd.message = d.formattedMessage;
+    rd.message = engine.formatMessage(d);
     res.diagnostics.push_back(rd);
   }
 }
@@ -64,10 +74,10 @@ void collectOne(const ast::InstanceSymbol& inst, const SourceManager& sm,
   }
   for (const ast::Symbol& member : inst.body.members()) {
     if (member.kind != ast::SymbolKind::Parameter) { continue; }
-    const auto& param = member.as<ast::ParameterSymbol>();
-    auto value = param.getValue();
-    if (!value.isInteger()) { continue; }
-    m.parameters[param.name] = value.integer().value_or(0);
+    const auto& p = member.as<ast::ParameterSymbol>();
+    const ConstantValue& v = p.getValue();
+    m.parameters[std::string(p.name)] =
+        v.isInteger() ? v.integer().as<int64_t>().value_or(0) : 0;
   }
 }
 }  // namespace slangdetail

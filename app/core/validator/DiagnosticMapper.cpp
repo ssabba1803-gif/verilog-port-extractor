@@ -1,5 +1,6 @@
 #include "DiagnosticMapper.h"
 #include <cctype>
+#include "DiagnosticTable.h"
 
 namespace vpe {
 namespace {

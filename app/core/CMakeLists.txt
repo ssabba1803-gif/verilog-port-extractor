@@ -91,6 +91,8 @@ set(VPE_CORE_SOURCES
   "parser/SourceKeyword.h"
   "parser/SourceSanitizer.cpp"
   "parser/SourceSanitizer.h"
+  "parser/VerilogKeywordRule.cpp"
+  "parser/VerilogKeywordRule.h"
   "parser/VerilogPreflight.cpp"
   "parser/VerilogPreflight.h"
   "parser/VerilogPreflightArray.cpp"
@@ -171,7 +173,7 @@ endif()
 if(EXISTS "${VPE_DEPS_DIR}/libxlsxwriter/CMakeLists.txt")
   add_subdirectory("${VPE_DEPS_DIR}/libxlsxwriter"
                    "${CMAKE_BINARY_DIR}/deps/libxlsxwriter" EXCLUDE_FROM_ALL)
-  target_compile_definitions(vpe_core PRIVATE VPE_HAS_XLSXWRITER)
+  target_compile_definitions(vpe_core PUBLIC VPE_HAS_XLSXWRITER)
   target_link_libraries(vpe_core PRIVATE xlsxwriter)
 else()
   message(STATUS "libxlsxwriter 미반입: Excel 쓰기 스텁으로 빌드")
@@ -180,6 +182,10 @@ endif()
 if(EXISTS "${VPE_DEPS_DIR}/OpenXLSX/CMakeLists.txt")
   add_subdirectory("${VPE_DEPS_DIR}/OpenXLSX"
                    "${CMAKE_BINARY_DIR}/deps/OpenXLSX" EXCLUDE_FROM_ALL)
+  # OpenXLSX v0.3.2는 GCC 13/Clang에서 <cstdint> 누락으로 컴파일되지 않는다.
+  if(TARGET OpenXLSX AND CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(OpenXLSX PRIVATE -include cstdint)
+  endif()
   target_compile_definitions(vpe_core PRIVATE VPE_HAS_OPENXLSX)
   if(TARGET OpenXLSX::OpenXLSX)
     target_link_libraries(vpe_core PRIVATE OpenXLSX::OpenXLSX)

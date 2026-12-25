@@ -1,33 +1,29 @@
-#include <algorithm>
 #include <cctype>
 #include <string>
 #include <vector>
+#include "VerilogKeywordRule.h"
 #include "VerilogPreflight.h"
 
 namespace vpe {
 namespace {
-std::string lowerText(std::string s) {
-  for (char& c : s) {
-    c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+std::vector<KwTok> lexKw(const std::string& s) {
+  std::vector<KwTok> out;
+  size_t i = 0;
+  while (i < s.size()) {
+    const char c = s[i];
+    if (std::isspace(static_cast<unsigned char>(c))) { ++i; continue; }
+    if (verilogIdentStart(c)) {
+      const size_t st = i;
+      while (i < s.size() && verilogIdentPart(s[i])) { ++i; }
+      out.push_back({s.substr(st, i - st), true, st});
+      continue;
+    }
+    out.push_back({std::string(1, c), false, i});
+    ++i;
   }
-  return s;
+  return out;
 }
 
-bool isSvKeyword(const std::string& w) {
-  static const std::vector<std::string> words = {
-      "logic", "bit", "byte", "shortint", "longint", "int", "shortreal",
-      "chandle", "string", "interface", "endinterface", "modport",
-      "typedef", "struct", "union", "enum", "class", "endclass",
-      "package", "endpackage", "import", "export", "program", "endprogram",
-      "clocking", "endclocking", "property", "endproperty", "sequence",
-      "endsequence", "always_ff", "always_comb", "always_latch", "rand",
-      "randc", "constraint", "void", "ref", "var", "const", "packed",
-      "tagged", "virtual", "pure", "extern", "foreach", "inside", "unique",
-      "priority", "final", "do", "return", "break", "continue", "assert",
-      "assume", "cover", "covergroup", "coverpoint", "randcase",
-      "randsequence", "checker", "endchecker"};
-  return std::find(words.begin(), words.end(), w) != words.end();
-}
 size_t handleDirective(const std::string& clean, size_t i,
                        std::vector<VerilogIssue>& out) {
   size_t j = i + 1;
@@ -47,21 +43,18 @@ void scanIncludeAndKeywords(const std::string& clean,
                             std::vector<VerilogIssue>& out) {
   size_t i = 0;
   while (i < clean.size()) {
-    const char c = clean[i];
-    if (c == '`') {
-      i = handleDirective(clean, i, out);
-      continue;
-    }
-    if (!verilogIdentStart(c)) { ++i; continue; }
-    const size_t st = i;
-    while (i < clean.size() && verilogIdentPart(clean[i])) { ++i; }
-    const std::string w = clean.substr(st, i - st);
-    if (isSvKeyword(lowerText(w))) {
-      addIssueAt(clean, st,
-          "SystemVerilog 전용 키워드 '" + w +
-              "' 는 지원하지 않습니다 (Verilog-2005만 지원)",
-          out);
-    }
+    if (clean[i] != '`') { ++i; continue; }
+    i = handleDirective(clean, i, out);
+  }
+  const std::vector<KwTok> toks = lexKw(clean);
+  for (size_t k = 0; k < toks.size(); ++k) {
+    const KwTok& t = toks[k];
+    if (!t.ident || !isSvKeywordWord(t.text)) { continue; }
+    if (isIdentifierUse(toks, k)) { continue; }
+    addIssueAt(clean, t.pos,
+        "SystemVerilog 전용 키워드 '" + t.text +
+            "' 는 지원하지 않습니다 (Verilog-2005만 지원)",
+        out);
   }
 }
 }  // namespace vpe

@@ -52,7 +52,7 @@ TEST(ClipboardEncoder, TsvHeaderSelectionAndGuard) {
   std::string only = encodePortsTsv(m, {1}, false);
   EXPECT_EQ(only.find("clk"), std::string::npos);
   EXPECT_NE(only.find("output\tunknown\ty"), std::string::npos);
-  p1.name = "=evil";
+  m.ports[0].name = "=evil";
   std::string guarded = encodePortsTsv(m, {0}, false);
   EXPECT_NE(guarded.find("'=evil"), std::string::npos);
 }
