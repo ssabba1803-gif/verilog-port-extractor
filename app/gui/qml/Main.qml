@@ -68,4 +68,9 @@ ApplicationWindow {
     ui: win.ui
     onClosed: win.settingsOpen = false
   }
+  Shortcut {
+    sequence: "Esc"
+    enabled: win.settingsOpen
+    onActivated: win.settingsOpen = false
+  }
 }

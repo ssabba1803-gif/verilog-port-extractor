@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Layouts
 
 Rectangle {
@@ -15,6 +16,20 @@ Rectangle {
   height: 34
   radius: 8
   color: selected ? "#22FFFFFF" : "#0AFFFFFF"
+
+  MouseArea {
+    id: hover
+    anchors.fill: parent
+    acceptedButtons: Qt.NoButton
+    hoverEnabled: true
+  }
+  // 폭 미확정 사유(status)와 포트 설명 주석을 마우스 올림으로 보여 준다.
+  ToolTip.visible: hover.containsMouse &&
+                    (row.comment.length > 0 || row.status.length > 0)
+  ToolTip.delay: 350
+  ToolTip.text: row.status.length > 0
+      ? (row.comment.length > 0 ? row.status + "\n" + row.comment : row.status)
+      : row.comment
 
   RowLayout {
     anchors.fill: parent

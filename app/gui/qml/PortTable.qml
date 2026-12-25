@@ -25,6 +25,7 @@ GlassPanel {
     SearchField {
       Layout.fillWidth: true
       onEdited: function (value) { app.searchPorts(value) }
+      Keys.onEscapePressed: text = ""
     }
     RowLayout {
       Layout.fillWidth: true
@@ -46,6 +47,7 @@ GlassPanel {
     }
     ListView {
       id: list
+      visible: count > 0
       Layout.fillWidth: true
       Layout.fillHeight: true
       clip: true
@@ -56,6 +58,17 @@ GlassPanel {
         selected: table.selectedRows.indexOf(index) >= 0
         onToggled: table.toggleRow(index)
       }
+    }
+    Text {
+      visible: list.count === 0
+      Layout.fillWidth: true
+      Layout.fillHeight: true
+      horizontalAlignment: Text.AlignHCenter
+      verticalAlignment: Text.AlignVCenter
+      text: "표시할 포트가 없습니다 — 검색어를 바꾸거나 다른 파일을 여세요"
+      color: Theme.textDim
+      font.pixelSize: 13
+      wrapMode: Text.Wrap
     }
   }
 

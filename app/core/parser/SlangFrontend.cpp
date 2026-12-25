@@ -1,5 +1,6 @@
 #include "SlangFrontend.h"
 #include "SlangInternal.h"
+#include <exception>
 
 #ifdef VPE_HAS_SLANG
 #include <slang/driver/Driver.h>
@@ -41,17 +42,23 @@ FrontendResult SlangFrontend::run(const FrontendOptions& opts) {
   // v1800_2017을 사용한다.
   driver.languageVersion = slang::LanguageVersion::v1800_2017;
   applyOptions(opts, driver);
-  if (!driver.parseAllSources()) {
-    res.fatalError = "slang 소스 로드 실패";
+  // 라이브러리 내부 예외로 앱이 종료되지 않게 여기서 멈춘다.
+  try {
+    if (!driver.parseAllSources()) {
+      res.fatalError = "slang 소스 로드 실패";
+      return res;
+    }
+    auto compilation = driver.createCompilation();
+    if (compilation == nullptr) {
+      res.fatalError = "slang 컴파일 생성 실패";
+      return res;
+    }
+    // 2) 모듈·포트·진단을 중립 구조체로 옮긴다.
+    collectFromCompilation(*compilation, res);
+  } catch (const std::exception& e) {
+    res.fatalError = std::string("slang 처리 중 예외: ") + e.what();
     return res;
   }
-  auto compilation = driver.createCompilation();
-  if (compilation == nullptr) {
-    res.fatalError = "slang 컴파일 생성 실패";
-    return res;
-  }
-  // 2) 모듈·포트·진단을 중립 구조체로 옮긴다.
-  collectFromCompilation(*compilation, res);
   res.ok = res.fatalError.empty();
   return res;
 }

@@ -74,6 +74,8 @@ C++20 / CMake / Qt 6 Quick(QML) 기반이며 Windows(MSVC 2022)와 Linux(GCC)에
     표 아래에 "N행 복사됨"으로 표시된다. 검색으로 걸러낸 상태에서 고른 행도 원래 행으로
     정확히 매핑해 복사한다.
   - 후보가 여러 개면 라디오 선택으로 1개 모듈을 명시적으로 고른다.
+  - 포트 행에 마우스를 올리면 포트 주석과 폭 미확정 사유를 툴팁으로 보여 주고, 검색
+    결과가 없으면 빈 상태 안내를 띄운다. `Esc`는 검색어를 지우거나 설정 창을 닫는다.
 - **경량 실행**: 원격 전송 계층과 관련 UI/설정을 모두 제거해 Qt Core와 Quick만 링크한다.
   불필요한 백그라운드 타이머나 전송 스레드가 없고, UTF-8 Verilog는 임시 파일을 만들지 않으며,
   미리보기 단계에서는 Excel 파일을 생성하지 않는다.
@@ -118,6 +120,17 @@ C++20 / CMake / Qt 6 Quick(QML) 기반이며 Windows(MSVC 2022)와 Linux(GCC)에
 | `bad_encoding.v` | UTF-8/CP949로 판별 불가한 파일 오류 |
 | `cp949_sample.v` | CP949 한글 주석 인코딩 변환 |
 | `empty.v` | 빈 파일 오류 |
+
+## CLI (`port_extract.exe`)
+
+```powershell
+port_extract.exe input.v [--top MODULE] [-D NAME=VALUE]...
+```
+
+- 입력 파일 옆에 `<이름>_ports.xlsx`와 `<이름>_ports_report.txt`를 저장한다(저장 실패 시
+  종료 코드 2). 종료 코드: 0 성공, 1 경고 있는 성공, 2 오류.
+- 최상위 후보가 여러 개면 `--top`으로 모듈을 지정한다. Windows에서도 UTF-8 인자(한글
+  경로)와 UTF-8 콘솔 출력을 사용한다.
 
 ## Windows 빌드 요약
 
