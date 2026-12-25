@@ -16,15 +16,17 @@ void fillSourceRanges(const ast::PortSymbol& p, const SourceManager& sm,
   size_t local = srcscan::exactName(snapshot->lines[lineNo - 1], out.name,
       static_cast<size_t>(sm.getColumnNumber(p.location)));
   if (local == std::string::npos) { return; }
-  const std::string& text = snapshot->text;
+  // clean은 주석·문자열을 공백으로 가린 같은 길이 사본이다. 주석 안의 대괄호·쉼표를
+  // 범위식으로 잘못 읽지 않도록 인덱스 계산을 모두 clean에서 한다.
+  const std::string& clean = snapshot->clean;
   size_t lineStart = snapshot->starts[lineNo - 1];
   auto namePos = lineStart + local;
-  auto begin = srcscan::lastDeclKeyword(snapshot->clean, namePos);
+  auto begin = srcscan::lastDeclKeyword(clean, namePos);
   if (begin == std::string::npos) { return; }
-  out.rangeText = srcscan::bracketsBetween(text, begin, namePos);
-  size_t stop = text.find_first_of(",;)", namePos + out.name.size());
-  if (stop == std::string::npos) { stop = text.size(); }
-  out.arrayText = srcscan::bracketsBetween(text, namePos + out.name.size(),
+  out.rangeText = srcscan::bracketsBetween(clean, begin, namePos);
+  size_t stop = clean.find_first_of(",;)", namePos + out.name.size());
+  if (stop == std::string::npos) { stop = clean.size(); }
+  out.arrayText = srcscan::bracketsBetween(clean, namePos + out.name.size(),
                                            stop);
 }
 }  // namespace slangdetail

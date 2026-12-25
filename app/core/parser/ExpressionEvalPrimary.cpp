@@ -12,9 +12,17 @@ ExprResult negateResult(const ExprResult& v) {
 }  // namespace
 
 ExprResult ExprEvaluator::parseUnary() {
-  if (eatOp("-")) { return negateResult(parseUnary()); }
-  if (eatOp("+")) { return parseUnary(); }
-  return parsePrimary();
+  bool negate = false;
+  int signs = 0;
+  while (isOp("-") || isOp("+")) {
+    if (isOp("-")) { negate = !negate; }
+    ++pos_;
+    if (++signs > kMaxDepth) {
+      return exprFail(ExprState::Unsupported, "단항 부호가 너무 많음");
+    }
+  }
+  ExprResult v = parsePrimary();
+  return negate ? negateResult(v) : v;
 }
 
 ExprResult ExprEvaluator::parseParen() {

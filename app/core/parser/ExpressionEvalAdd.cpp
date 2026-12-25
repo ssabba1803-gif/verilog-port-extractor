@@ -3,6 +3,16 @@
 
 namespace vpe {
 ExprResult ExprEvaluator::parseAdd() {
+  if (depth_ >= kMaxDepth) {
+    return exprFail(ExprState::Unsupported, "괄호 중첩이 너무 깊음");
+  }
+  ++depth_;
+  ExprResult v = parseAddBody();
+  --depth_;
+  return v;
+}
+
+ExprResult ExprEvaluator::parseAddBody() {
   ExprResult v = parseMul();
   if (v.state != ExprState::Ok) { return v; }
   while (isOp("+") || isOp("-")) {

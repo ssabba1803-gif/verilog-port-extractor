@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 #include <string>
+#include "parser/ExpressionEval.h"
 #include "parser/WidthCalculator.h"
 
 using namespace vpe;
@@ -40,4 +41,16 @@ TEST(WidthReason, SymbolicFormsKeepExpression) {
   WidthResult binary = computeWidth(makeRangePort("[WIDTH&1:0]"), {}, {});
   EXPECT_EQ(binary.state, WidthState::Unsupported);
   EXPECT_EQ(binary.widthText, "[WIDTH&1:0]");
+}
+
+TEST(ExpressionEval, DeepNestingIsUnsupportedNotCrash) {
+  const std::string deep(400, '(');
+  const std::string close(400, ')');
+  EXPECT_EQ(evaluateExpr(deep + "1" + close, {}).state,
+            ExprState::Unsupported);
+  std::string signs(1000, '-');
+  EXPECT_EQ(evaluateExpr(signs + "1", {}).state, ExprState::Unsupported);
+  EXPECT_EQ(evalExpr("((1+2)*(3+4))", {}).value(), 21);
+  EXPECT_EQ(evalExpr("--5", {}).value(), 5);
+  EXPECT_EQ(evalExpr("-+-5", {}).value(), 5);
 }
